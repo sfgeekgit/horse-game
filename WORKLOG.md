@@ -23,3 +23,15 @@ Times are Pacific. Newest at the bottom.
 - 22:00 Sound sourcing done: 69 recordings in `assets-src/sounds/raw/` (not in git), notes and
   credits in `docs/research/sounds.md`. Nobody has listened to them.
 - Steps 1–3 complete. Reported to the user. Step 4 waits for a reply or the 01:07 check-in.
+- 22:02 User said "Do it now": step 4 started. The 01:07 check-in was cancelled.
+- 22:35 First playable piece live: Mylli's encounter (approach, sniff, scratch, face and ears, elf hat).
+  - `site/js/horse.js`: one rig for every horse, posed live; a "look" gives colours, mane, marks, tack.
+  - `site/js/encounter.js`: the mechanic. Tension from hand distance and hand speed; let-down; trust.
+  - `site/js/horses/mylli.js`: his look, his numbers, his steps and every word he gets.
+  - `site/js/stage.js`, `audio.js`, `main.js`: scene and hand, sound, the run of play.
+  - `tools/play.mjs` plays the encounter through the real pointer and saves screenshots to `qa-out/`;
+    `tools/live.mjs` smoke-tests the live site under its real CSP; `tools/bench.mjs` measures frame rate;
+    `tools/pose.html` is a pose sheet for checking a horse's drawing; `tools/sounds.sh` cuts the clips.
+  - Rendering: blur filters replaced by gradients, attributes only written when changed, hand on its own
+    layer. Headless software rendering went from about 12 to about 40 frames a second.
+  - NOT DONE: nobody has heard the sounds; no person has played it; feel numbers are first guesses.

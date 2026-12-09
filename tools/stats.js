@@ -75,6 +75,9 @@ for (const line of readLog().split('\n')) {
   const ev = q.get('e') || '?';
   const extra = [...q.entries()].filter(([k]) => k.startsWith('d_')).map(([k, v]) => `${k.slice(2)}=${v}`).join(' ');
   b.events.push({ ts: d.ts, ev, extra, s: Number(q.get('s') || 0), v: q.get('v') });
+  if (ev === 'step') b.lastStep = `${q.get('d_h')}: ${q.get('d_s')}`;
+  if (ev === 'hint') b.hints = (b.hints || 0) + 1;
+  if (ev === 'leave' && q.get('d_at')) b.leftAt = q.get('d_at');
   const i = STEPS.indexOf(ev);
   if (i > b.furthest) b.furthest = i;
 }
@@ -98,6 +101,7 @@ for (const b of list) {
   // Scanners that watch for new sites load the page once, run its script and leave.
   const scanner = b.furthest <= 0 && secs < 5 && b.visits.size <= 1 && !/^America\//.test(b.tz);
   console.log(`  furthest: ${far}${far === 'finish' ? '  (played to the end)' : ''}${scanner ? '  (opened and left at once, time zone not American: probably an automated scanner)' : ''}`);
+  if (b.lastStep) console.log(`  last step: ${b.lastStep}${b.hints ? `, needed ${b.hints} hint(s)` : ''}${b.leftAt ? `, closed the page at ${b.leftAt}` : ''}`);
   if (SHOW_EVENTS) for (const e of b.events) console.log(`     ${when(e.ts)}  +${e.s}s  ${e.ev}${e.extra ? '  ' + e.extra : ''}`);
   console.log('');
 }

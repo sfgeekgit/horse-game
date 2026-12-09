@@ -8,11 +8,26 @@
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<main class="hold">
-  <h1>Orinda Horseplay</h1>
-  <p>Still saddling up. Come back soon.</p>
+<header class="bar">
+  <div class="brand"><span class="brand-t">Orinda Horseplay</span><span class="brand-s">A horse game</span></div>
+  <div class="prog" aria-live="polite"><span id="progText">Horses ready: 0 of 6</span><span class="meter"><i id="progFill"></i></span></div>
+  <button type="button" id="mute" class="mute">Sound is on</button>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <svg id="scene" role="img" aria-label="A horse standing in a green hillside pasture"></svg>
+    <div class="who" id="who"><b id="whoName"></b><span id="whoTrait"></span><span class="mood" id="mood"></span></div>
+    <p class="caption" id="caption" aria-live="polite"></p>
+    <div class="card" id="card"></div>
+  </div>
 </main>
+<footer class="foot">Not an official Orinda Horse Association site. Made by a friend of the herd.</footer>
 <script src="js/log.js"></script>
-<script src="js/placeholder.js"></script>
+<script src="js/horse.js"></script>
+<script src="js/horses/mylli.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/encounter.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

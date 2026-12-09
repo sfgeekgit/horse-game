@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>pose sheet</title>
+<style>body{margin:0;background:#888;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}svg{display:block;width:100%;background:#cfe4ee}p{margin:0;font:14px sans-serif;background:#222;color:#fff;padding:2px 6px}</style>
+</head><body>
+<script src="../site/js/horse.js"></script>
+<script>
+var NS='http://www.w3.org/2000/svg';
+var q=new URLSearchParams(location.search), lookId=q.get('look')||'mylli';
+// a horse's drawing lives in site/js/horses/<id>.look.js (Mylli's is inside mylli.js)
+var sc=document.createElement('script');sc.src='../site/js/horses/'+lookId+(lookId==='mylli'?'.js':'.look.js');sc.onload=render;document.head.appendChild(sc);
+function render(){
+var look=OHP.looks[lookId];
+var poses=[
+ ['relaxed, chewing',{tension:.05,chewing:true}],
+ ['attentive, hand at left',{tension:.32,attention:1,hand:[80,420]}],
+ ['worried',{tension:.62,attention:1,hand:[200,380]}],
+ ['over threshold',{tension:1,attention:1,hand:[300,300]}],
+ ['scratched at mane base',{tension:.05,enjoy:1,attention:.6,hand:[960,420]}],
+ ['sniffing a hand',{tension:.2,reach:1,attention:1,hand:[560,560]}],
+ ['head away',{tension:.4,away:1,attention:1,hand:[700,250]}],
+ ['pinned',{tension:.5,pinned:true}],
+ ['hat on',{tension:.08,hat:true}],
+ ['halter: rope over neck',{tension:.15,halter:1}],
+ ['halter on',{tension:.1,halter:3}]
+];
+var only=q.get('only');if(only!==null){poses=only.split(',').map(function(n){return poses[+n]});document.body.style.gridTemplateColumns='repeat('+(q.get('cols')||1)+',1fr)'}
+poses.forEach(function(p,i){
+  var wrap=document.createElement('div'),cap=document.createElement('p');cap.textContent=p[0];
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 675');
+  var g=document.createElementNS(NS,'g');svg.appendChild(g);wrap.appendChild(cap);wrap.appendChild(svg);document.body.appendChild(wrap);
+  var l=JSON.parse(JSON.stringify(look));l.id=look.id+i;
+  var h=OHP.makeHorse(g,l,{x:390,y:30,s:.92});
+  for(var k in p[1])h.inp[k]=p[1][k];
+  for(var n=0;n<120;n++)h.update(.05);
+  if(p[0]==='hat on'){h.time=3;h.update(0)}
+  if(p[1].hand){var c=document.createElementNS(NS,'circle');c.setAttribute('cx',p[1].hand[0]);c.setAttribute('cy',p[1].hand[1]);c.setAttribute('r',12);c.setAttribute('fill','#c9955a');c.setAttribute('stroke','#000');svg.appendChild(c)}
+});
+}
+</script></body></html>
