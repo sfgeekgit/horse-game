@@ -35,7 +35,7 @@
     calmT: .2,            // she must come down to this before she lets down
     vQuiet: 70,           // a hand slower than this counts as still
     touchMax: .6,         // she will not be touched above this tension
-    rubMax: 320,          // faster than this is scrubbing, not scratching
+    rubMax: 400,          // faster than this is scrubbing, not scratching
     like: { mane: 1, neck: .45, shoulder: .3, face: .3, ears: .2, muzzle: .1 },
     joyNeed: 900,         // scene units of good scratching to fill her up
     sniffR: 100, sniffTime: 1.25,
@@ -72,7 +72,8 @@
       rub: { shoulder: 0, neck: 0, mane: 0, face: 0, ears: 0, muzzle: 0 }, joy: 0, enjoy: 0, rubRate: 0,
       sniffT: 0, sniffCool: 0, sniffed: false, item: null, itemSniffed: false, itemTrust: 0,
       away: 0, refuseCool: 0, overT: 0, forgiveCool: 0, bellCool: 0, spookCool: 0, time: 0, munch: 0,
-      lastD: 9999, floor: 0, sniffs: {}, ease: 1, extraPush: 0, hold: false, wiggle: 0, lastDir: 0, turns: []
+      lastD: 9999, floor: 0, sniffs: {}, ease: 1, extraPush: 0, hold: false, wiggle: 0, lastDir: 0, turns: [],
+      offT: 9, scrubT: 0, scrubCool: 0, tenseT: 0, tenseCool: 0
     };
     var enc = { st: st, cfg: cfg, horse: horse, running: false };
 
@@ -132,7 +133,8 @@
       for (var i = 0; i < zones.length; i++) {
         var z = zones[i], d = sdist(z, p);
         if (d < dmin) dmin = d;
-        if (d <= 0 && !hit) hit = z;
+        // where the nose and the face overlap, it is her face once she allows her face
+        if (d <= 0 && (!hit || (hit.kind === 'muzzle' && z.kind === 'face' && st.open.face))) hit = z;
         var R = (cfg.bubble[z.kind] || 120) * sc;
         var pz = cfg.noProx ? 0 : clamp(1 - Math.max(d, 0) / R);
         if (pz > prox) prox = pz;
@@ -145,6 +147,7 @@
       var far = clamp(dmin / cfg.farDist), vOk = lerp(cfg.vNear, cfg.vFar, far * far);
       var over = clamp((st.speed - vOk) / vOk), near = clamp(1.1 - dmin / 760);
       if (st.closing < -10) over *= .3;                               // a hand hurrying away is not a hand hurrying at her
+      if (st.contact) over *= .35;                                    // a hand already on her is rubbing, not rushing: too fast a rub is dealt with below
       st.over = over;
 
       // a hand that appears from nowhere inside her space
@@ -159,7 +162,7 @@
       var moving = clamp(st.speed / cfg.vCalm) * (st.closing >= -20 ? 1 : .35);
       var push = prox * (cfg.presence * (1 - st.habit) + (1 - cfg.presence) * moving) * cfg.sens;
       push = Math.max(push, over * near * cfg.sens * 1.1);
-      if (st.contact && st.enjoy > .2) push *= .4;                   // a good scratch is not pressure
+      if (st.contact) push *= st.enjoy > .2 ? .4 : .7;               // a hand she has let rest on her is less to worry about, and a good scratch is not pressure
       push *= (1 - cfg.trustEase * st.trust) * st.ease;       // ease: an encounter can make a moment gentler (taking the hand away when asked to)
       push += st.extraPush;
       if (st.floor > 0) { push = Math.max(push, st.floor); if (st.speed < cfg.vQuiet) st.floor = Math.max(0, st.floor - dt * .9); }
@@ -183,11 +186,16 @@
       if (hit) {
         if (!st.open[hit.kind]) {
           if (st.refuseCool <= 0) { st.refuseCool = 1.6; st.away = 1; st.T = Math.max(st.T, .46); st.concerned = true; emit('refuse', hit.kind); }
-        } else if (st.T < cfg.touchMax) {
+        } else if (st.T < cfg.touchMax + (wasContact ? .12 : 0)) {  // once a hand is on her she puts up with a little more before she moves off it
           st.contact = true;
-          if (!wasContact && st.speed > cfg.vNear * 1.3) { st.T = Math.min(1, st.T + .25); emit('slap'); }
+          if (!wasContact && st.offT > .6 && st.speed > cfg.vNear * 1.3) { st.T = Math.min(1, st.T + .25); emit('slap'); }
         }
       }
+      st.offT = st.contact ? 0 : st.offT + dt;
+      // rubbing a place she allows while she is too wound up to feel it: say so, because nothing else shows it
+      st.tenseCool -= dt;
+      if (hit && st.open[hit.kind] && !st.contact && st.speed > 25) { st.tenseT += dt; if (st.tenseT > .9 && st.tenseCool <= 0) { st.tenseT = 0; st.tenseCool = 7; emit('tense'); } }
+      else st.tenseT = Math.max(0, st.tenseT - dt * .5);
       // scratching: slow, steady movement while touching
       var rate = 0;
       if (st.contact && st.speed > 12) {
@@ -195,8 +203,9 @@
           var moved = st.speed * dt, like = cfg.like[hit.kind] || .2;
           st.rub[hit.kind] += moved; rate = like * clamp(st.speed / 90);
           if (st.joy < 1) { st.joy = Math.min(1, st.joy + moved * like / cfg.joyNeed); if (st.joy >= 1) emit('joy'); }
-        } else { st.T = Math.min(1, st.T + .7 * dt); rate = 0; }
+        } else { st.T = Math.min(1, st.T + .7 * dt); rate = 0; st.scrubT += dt; if (st.scrubT > .5 && st.scrubCool <= 0) { st.scrubT = 0; st.scrubCool = 7; emit('scrub'); } }
       }
+      st.scrubCool -= dt; if (!st.contact || st.speed <= cfg.rubMax) st.scrubT = Math.max(0, st.scrubT - dt * .5);
       st.rubRate = lerp(st.rubRate, rate, 1 - Math.exp(-dt * (rate > st.rubRate ? 5 : 1.6)));
       var wasEnjoy = st.enjoy; st.enjoy = st.rubRate;
       if (st.enjoy > .62 && wasEnjoy <= .62) emit('sweet', hit ? hit.kind : '');

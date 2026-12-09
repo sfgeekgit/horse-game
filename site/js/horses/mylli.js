@@ -31,7 +31,7 @@
     id: 'mylli', n: 1, name: 'Mylli', trait: 'forgives everything', where: 'The saddling area',
     look: OHP.looks.mylli, place: { x: 390, y: 30, s: .92 }, backdrop: 'saddling', showMood: true,
     cfg: {
-      forgiving: true, trust0: .3, trustGain: .3, sens: .8, fall: .5, vNear: 240, itemWary: .2, joyNeed: 700,
+      forgiving: true, trust0: .3, trustGain: .3, sens: .8, fall: .5, vNear: 240, itemWary: .2, joyNeed: 520, touchMax: .75, rubMax: 520,
       like: { mane: 1, neck: .45, shoulder: .3, face: .35, ears: .3, muzzle: .1 }
     },
     intro: {
@@ -56,6 +56,8 @@
       spook: function (c) { c.remark('Too fast. Most horses would be in the next pasture by now. Mylli forgives everything, so he is still here. Hold still and let him settle.', 7); },
       forgiven: function (c) { c.remark('That would have been goodbye from any other horse on the place. Mylli is prepared to overlook it.', 6); },
       slap: function (c) { c.remark('That landed like a pat. Horses would rather be scratched. Arrive slowly.', 5); },
+      tense: function (c) { c.remark('His head is up, so that rub is not counting. Stop your hand, let him settle, then start again more slowly.', 6); },
+      scrub: function (c) { c.remark('Too brisk: that is scrubbing. Slow it right down. Scratch an itch, do not polish a car.', 6); },
       refuse: function (c, kind) {
         c.remark(kind === 'ears' ? 'Not his ears yet. Neck first, then his face. Ears come last.' : 'Not his face yet. Start at his neck and shoulder.', 5);
       }
@@ -78,16 +80,19 @@
       { id: 'scratch',
         say: 'Now his neck and shoulder. Scratch, do not pat: small, slow rubs. Find the spot he loves.',
         hint: 'Try the base of his mane, just in front of his withers. Small slow circles.',
-        mark: 'maneBase',
+        mark: 'maneBase', hintAfter: 18,
         on: { sweet: function (c) { if (!c.flag('sweet')) { c.set('sweet'); c.remark('There it is. Look at that lip.', 5); } } },
         until: function (s) { return s.joy >= 1; } },
       { id: 'ears',
-        say: 'Work your way up: his neck, then his face, then his ears. Ears come last with every horse.',
-        hint: 'Rub his cheek and forehead for a moment first. Then he will let you rub his ears.',
-        mark: 'faceB',
+        say: 'Work your way up. Rub his face first, where the ring is. Ears come last with every horse.',
+        hint: 'Rub his cheek or his forehead, slowly, until he lets you know his ears are allowed.',
+        mark: 'faceB', markNow: true, hintAfter: 18,
         enter: function (c) { c.st.open.face = true; c.st.rub.face = 0; c.st.rub.ears = 0; },
         tick: function (c) {
-          if (!c.st.open.ears && c.st.rub.face > 220) { c.st.open.ears = true; c.mark('ears'); c.remark('Now his ears. He does not mind. Not every horse is so forgiving.', 5); }
+          if (!c.st.open.ears && c.st.rub.face > 200) {
+            c.st.open.ears = true; c.mark('ears'); c.say('Now his ears: rub them, slowly, where the ring is.');
+            c.remark('Now his ears. He does not mind. Not every horse is so forgiving.', 4);
+          }
         },
         until: function (s) { return s.rub.ears > 160; } },
       { id: 'pick',

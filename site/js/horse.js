@@ -401,9 +401,14 @@
       }
 
       // anchors, in the horse's own coordinates, for whoever needs to know where things are
+      // the near ear turns, so anything said to be "at his ears" has to turn with it: t is how far up the ear from its root
+      var eth = cur.earN * Math.PI / 180, esn = Math.sin(eth), ecs = Math.cos(eth);
+      function ear(t) { return hw(196 + t * esn, 14 - t * ecs); }
+      var fth = cur.earF * Math.PI / 180, fsn = Math.sin(fth), fcs = Math.cos(fth);
+      function earFar(t) { return hw(180 + t * fsn, 9 - t * fcs); }
       horse.A = {
-        nose: hw(2, 82), sniff: hw(-20, 90), muzzle: hw(22, 84), faceA: hw(62, 70), faceB: hw(166, 62), eye: hw(152, 47),
-        forehead: hw(150, 18), poll: [Px, Py], ears: hw(196, -30), chin: hw(64, 110), hatSpot: hw(200, -6),
+        nose: hw(2, 82), sniff: hw(-20, 90), muzzle: hw(22, 84), faceA: hw(62, 68), faceB: hw(166, 58), eye: hw(152, 47),
+        forehead: hw(150, 18), poll: [Px, Py], ears: ear(42), earA: ear(24), earB: ear(70), earFA: earFar(26), earFB: earFar(66), chin: hw(64, 110), hatSpot: ear(20),
         neckA: [lerp(cs[0], th[0], .5), lerp(cs[1], th[1], .5)], neckB: [lerp(W[0], U[0], .42), lerp(W[1], U[1], .42)],
         maneBase: (function () { var q = bez(cs, c1, c2, W, .86); return [q[0] - nx * 30, q[1] - ny * 30]; })(),
         withers: W, shoulder: [668, 556], chest: [U[0] + 40, 690], neckTop: Nk(.22, .38), throat: th
@@ -498,9 +503,10 @@
     horse.zones = function () {
       var A = horse.A, s = place.s, S = horse.toScene;
       return [
-        { name: 'ears', kind: 'ears', a: S(A.ears), r: 50 * s },
+        { name: 'ears', kind: 'ears', a: S(A.earA), b: S(A.earB), r: 27 * s },
+        { name: 'earFar', kind: 'ears', a: S(A.earFA), b: S(A.earFB), r: 23 * s },
         { name: 'muzzle', kind: 'muzzle', a: S(A.muzzle), r: 46 * s },
-        { name: 'face', kind: 'face', a: S(A.faceA), b: S(A.faceB), r: 48 * s },
+        { name: 'face', kind: 'face', a: S(A.faceA), b: S(A.faceB), r: 53 * s },
         { name: 'mane', kind: 'mane', a: S(A.maneBase), r: 52 * s },
         { name: 'neck', kind: 'neck', a: S(A.neckA), b: S(A.neckB), r: 74 * s },
         { name: 'shoulder', kind: 'shoulder', a: S(A.shoulder), r: 118 * s },

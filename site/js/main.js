@@ -4,7 +4,7 @@
   var OHP = window.OHP, A = OHP.audio;
   function $(id) { return document.getElementById(id); }
   var svg = $('scene'), stageEl = $('stage'), capEl = $('caption'), whoEl = $('who'), whoName = $('whoName'), whoTrait = $('whoTrait'), moodEl = $('mood'),
-      cardEl = $('card'), helpEl = $('help'), progText = $('progText'), progFill = $('progFill'), muteBtn = $('mute'), mapEl = $('map'), herdEl = $('herd'), herdBtn = $('herdBtn');
+      cardEl = $('card'), helpEl = $('help'), progText = $('progText'), progFill = $('progFill'), muteBtn = $('mute'), mapEl = $('map'), herdEl = $('herd'), herdBtn = $('herdBtn'), backEl = $('back');
   var NS = 'http://www.w3.org/2000/svg';
   var ORDER = ['mylli', 'fancy_ivy', 'bachelors', 'iskra', 'hawkeye', 'reya'], TOTAL = 7;
 
@@ -46,6 +46,11 @@
   function mode(m) { stageEl.className = 'stage ' + m; }
 
   // ------------------------------------------------------------------ one encounter
+  // said when a rub is not counting and the encounter has no line of its own for it
+  var SAY = {
+    tense: 'Too wound up to be touched just now, so that is not counting. Stop your hand and wait for the head to come back down.',
+    scrub: 'That is scrubbing. Slower and smaller: scratch an itch, do not polish a car.'
+  };
   var current = null, raf = 0, last = 0, lastMood = '', ringAt = '';
   function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
 
@@ -55,7 +60,15 @@
     stage.setBackdrop(def.backdrop);
     var place = { x: def.place.x, y: def.place.y, s: def.place.s };
     var flags = {}, timers = [], stepI = -1, step = null, stepT = 0, hinted = false, helped = false, finished = false, markName = null;
+    def.steps.forEach(function (s) { delete s._say; });      // a hint left showing from an earlier try
     helpEl.onclick = function () { helpEl.className = 'help'; OHP.log('skip', { h: def.id, s: step ? step.id : '' }); finished = true; };
+    // leave it for now: nothing is kept, and the horse will be as he was when you come back
+    function endRun() { stopLoop(); helpEl.className = 'help'; backEl.className = 'back'; A.loopVol('munch', 0); ring.setAttribute('visibility', 'hidden'); ringAt = ''; if (def.teardown) def.teardown(ctx); }
+    backEl.className = 'back show';
+    backEl.onclick = function () {
+      OHP.log('quit', { h: def.id, s: step ? step.id : '' });
+      endRun(); sceneOn = false; remarkUntil = 0; remarkClear = null; stage.hand.hidden = false; showMap();
+    };
     var beat = null, walks = [], choiceOn = false;
     var ctx = {
       stage: stage, audio: A, def: def, v: {},            // v: the encounter's own scratch variables
@@ -113,8 +126,10 @@
     function emit(name, data) {
       if (remarkClear && name === remarkClear) { remarkUntil = now + .01; remarkClear = null; }
       if (name === 'click' && beat) { if (beat.t > .7) nextBeat(); return; }
-      if (def.on && def.on[name]) def.on[name](ctx, data);
-      if (step && step.on && step.on[name]) step.on[name](ctx, data);
+      var heard = false;
+      if (def.on && def.on[name]) { def.on[name](ctx, data); heard = true; }
+      if (step && step.on && step.on[name]) { step.on[name](ctx, data); heard = true; }
+      if (!heard && SAY[name] && now >= remarkUntil) ctx.remark(SAY[name], 5);
     }
     var enc = OHP.makeEncounter(stage, horse, def.cfg, emit);
     ctx.enc = enc; ctx.st = enc.st;
@@ -161,7 +176,7 @@
         var at = pt ? Math.round(pt[0]) + ',' + Math.round(pt[1]) : '';
         if (at !== ringAt) { ringAt = at; if (pt) { ring.setAttribute('cx', Math.round(pt[0])); ring.setAttribute('cy', Math.round(pt[1])); } ring.setAttribute('visibility', pt ? 'visible' : 'hidden'); }
       } else if (ringAt !== '') { ringAt = ''; ring.setAttribute('visibility', 'hidden'); }
-      if (finished) { stopLoop(); helpEl.className = 'help'; A.loopVol('munch', 0); ring.setAttribute('visibility', 'hidden'); ringAt = ''; if (def.teardown) def.teardown(ctx); done(); return; }
+      if (finished) { endRun(); done(); return; }
       if (!beat && !ctx.st.hold && step.until && step.until(enc.st, ctx) && stepI < def.steps.length - 1) goStep(stepI + 1);
     }
     last = performance.now();
@@ -171,7 +186,7 @@
   // ------------------------------------------------------------------ cards around an encounter
   function meet(id) {
     var def = OHP.horses[id], i = def.intro;
-    mode('play'); mapEl.className = 'map'; stopLoop(); hideCaption(); whoEl.className = 'who';
+    mode('play'); mapEl.className = 'map'; stopLoop(); hideCaption(); whoEl.className = 'who'; backEl.className = 'back';
     stage.clearHorses(); stage.clearProps(); stage.setBackdrop(def.backdrop);
     if (def.preview) def.preview(stage); else { var h = OHP.makeHorse(stage.horseLayer, def.look, { x: def.place.x, y: def.place.y, s: def.place.s }); if (def.halter0 !== undefined) h.inp.halter = def.halter0; h.inp.chewing = true; h.update(0); }
     A.play('walk', { vol: .45 });
@@ -195,7 +210,7 @@
   // ------------------------------------------------------------------ the map
   function showMap() {
     mode('mapmode'); stopLoop(); stage.clearHorses(); stage.clearProps(); stage.setHandItem(null);
-    stage.hand.present = false; stage.drawHand(0); whoEl.className = 'who'; ring.setAttribute('visibility', 'hidden');
+    stage.hand.present = false; stage.drawHand(0); whoEl.className = 'who'; backEl.className = 'back'; helpEl.className = 'help'; ring.setAttribute('visibility', 'hidden');
     OHP.map.show(stage, mapEl, save, {
       say: function (t) { showCaption(t, 'maptext'); },
       meet: meet, store: store, ending: ending, herd: showHerd, log: OHP.log, audio: A, count: readyCount
@@ -224,7 +239,7 @@
 
   // ------------------------------------------------------------------ the ride
   function ending() {
-    mode('play ending'); stopLoop(); mapEl.className = 'map'; stage.clearHorses(); stage.clearProps(); whoEl.className = 'who';
+    mode('play ending'); stopLoop(); mapEl.className = 'map'; stage.clearHorses(); stage.clearProps(); whoEl.className = 'who'; backEl.className = 'back'; helpEl.className = 'help';
     stage.setBackdrop('dusk'); OHP.map.riders(stage);
     A.loopVol('amb_day', 0); A.loop('owls', .5); A.loop('bells_loop', .28);
     OHP.log('finish');

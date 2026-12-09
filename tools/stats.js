@@ -77,6 +77,8 @@ for (const line of readLog().split('\n')) {
   b.events.push({ ts: d.ts, ev, extra, s: Number(q.get('s') || 0), v: q.get('v') });
   if (ev === 'step') b.lastStep = `${q.get('d_h')}: ${q.get('d_s')}`;
   if (ev === 'hint') b.hints = (b.hints || 0) + 1;
+  if (ev === 'quit') b.quits = (b.quits || 0) + 1;
+  if (ev === 'skip') b.skips = (b.skips || 0) + 1;
   if (ev === 'leave' && q.get('d_at')) b.leftAt = q.get('d_at');
   if (HORSES[ev]) b.done.add(ev);
   if (ev === 'start') b.started = true;
@@ -105,7 +107,7 @@ for (const b of list) {
   console.log(`  seen:     ${when(b.first)} to ${when(b.last)}, ${b.visits.size || 1} visit(s), about ${Math.round(secs / 60)} min with the page open`);
   console.log(`  played:   ${b.finished ? 'the whole game, to the ride at the end' : did.length ? `${did.length} of 6 encounters: ${did.join(', ')}` : b.started ? 'started, no horse finished yet' : 'opened the page, did not start'}${scanner ? '  (probably an automated scanner)' : ''}`);
   if (b.looks || b.herd) console.log(`  also:     looked at ${b.looks} thing(s) on the map${b.herd ? `, opened the herd gallery ${b.herd} time(s)` : ''}`);
-  if (b.lastStep) console.log(`  last step: ${b.lastStep}${b.hints ? `, needed ${b.hints} hint(s)` : ''}${b.leftAt ? `, closed the page at ${b.leftAt}` : ''}`);
+  if (b.lastStep) console.log(`  last step: ${b.lastStep}${b.hints ? `, needed ${b.hints} hint(s)` : ''}${b.quits ? `, went back to the map mid-horse ${b.quits} time(s)` : ''}${b.skips ? `, let a friend finish ${b.skips} horse(s)` : ''}${b.leftAt ? `, closed the page at ${b.leftAt}` : ''}`);
   if (SHOW_EVENTS) for (const e of b.events) console.log(`     ${when(e.ts)}  +${e.s}s  ${e.ev}${e.extra ? '  ' + e.extra : ''}`);
   console.log('');
 }

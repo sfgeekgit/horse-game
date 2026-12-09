@@ -33,7 +33,11 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
 .st-ring { fill: none; stroke: #fffef0; stroke-width: 3.5; stroke-dasharray: 7 7; opacity: .9; animation: ring 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes ring { 0%, 100% { transform: scale(.85); opacity: .9; } 50% { transform: scale(1.12); opacity: .45; } }
 
-.who { position: absolute; top: 2.2cqw; right: 2.2cqw; display: none; flex-direction: column; align-items: flex-end; gap: .2cqw; padding: .8cqw 1.3cqw; border-radius: .8cqw; background: rgba(255, 254, 240, .9); pointer-events: none; text-align: right; }
+.corner { position: absolute; top: 2.2cqw; right: 2.2cqw; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: .7cqw; pointer-events: none; }
+.who { display: none; flex-direction: column; align-items: flex-end; gap: .2cqw; padding: .8cqw 1.3cqw; border-radius: .8cqw; background: rgba(255, 254, 240, .9); pointer-events: none; text-align: right; }
+.back { display: none; pointer-events: auto; font: inherit; font-size: 1.3cqw; padding: .5cqw 1.1cqw; border-radius: .7cqw; border: .15cqw solid var(--band); background: rgba(255, 254, 240, .9); color: var(--ink); cursor: pointer; }
+.back.show { display: block; }
+.back:hover, .back:focus-visible { background: #fff; outline: none; }
 .who.show { display: flex; }
 .who b { font-size: 2.3cqw; font-weight: 700; color: var(--purple); line-height: 1.1; }
 .who span { font-size: 1.35cqw; }
@@ -143,7 +147,7 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
   .who b { font-size: 3.2cqw; } .who span { font-size: 2.1cqw; }
   .card-in, .card.done .card-in, .card.intro .card-in { width: 84cqw; font-size: 2.6cqw; }
   .card { background: rgba(209, 228, 221, .85); justify-content: center; }
-  .small, .kicker { font-size: 2.1cqw; } .go { font-size: 2.9cqw; } .go.small { font-size: 2.4cqw; } .help { font-size: 2.3cqw; }
+  .small, .kicker { font-size: 2.1cqw; } .go { font-size: 2.9cqw; } .go.small { font-size: 2.4cqw; } .help, .back { font-size: 2.3cqw; }
   .map .horse b { font-size: 2.5cqw; } .map .horse span { font-size: 1.9cqw; } .map .detail, .map .clue { width: 3.6cqw; height: 3.6cqw; } .map .place { font-size: 1.7cqw; }
   .caption.maptext { width: 80cqw; }
 }
