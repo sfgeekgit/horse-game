@@ -33,7 +33,10 @@
   // Head outline in its own frame: nose to the left, poll at the right.
   var HEAD_D = 'M214 30 C206 12 186 4 166 8 C148 12 128 20 108 27 L46 44 C30 48 16 50 8 58 C-2 66 -6 82 -2 94 C0 100 4 104 8 106 C12 116 26 122 38 116 C46 112 52 106 62 104 C92 104 114 108 132 116 C154 128 192 124 207 98 C215 78 218 52 214 30 Z';
 
+  function lum(hex) { var n = parseInt(hex.slice(1), 16); return (.299 * (n >> 16 & 255) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; }
+
   function template(k, c, look) {
+    var sh = look.shade === undefined ? clamp(1.12 - lum(c.coatMid) * 1.45, .3, 1) : look.shade;
     var blaze = look.blaze ? '<path d="' + look.blaze + '" fill="' + (c.blaze || '#f7f3eb') + '"/>' : '';
     var halter = '';
     if (look.halter) {
@@ -74,9 +77,9 @@
   '<ellipse cx="830" cy="424" rx="230" ry="30" fill="url(#' + k + 'hiR)" opacity=".5"/>' +
   '<g id="' + k + 'marks"></g>' +
   '<g id="' + k + 'dapples"></g>' +
-  '<ellipse id="' + k + 'neckLo" fill="url(#' + k + 'shR)" opacity=".5"/>' +
-  '<ellipse cx="548" cy="540" rx="52" ry="150" fill="url(#' + k + 'shR)" opacity=".42" transform="rotate(31 548 540)"/>' +
-  '<ellipse cx="900" cy="720" rx="300" ry="130" fill="url(#' + k + 'shR)" opacity=".4"/>' +
+  '<ellipse id="' + k + 'neckLo" fill="url(#' + k + 'shR)" opacity="' + (.5 * sh).toFixed(2) + '"/>' +
+  '<ellipse cx="548" cy="540" rx="52" ry="150" fill="url(#' + k + 'shR)" opacity="' + (.42 * sh).toFixed(2) + '" transform="rotate(31 548 540)"/>' +
+  '<ellipse cx="900" cy="720" rx="300" ry="130" fill="url(#' + k + 'shR)" opacity="' + (.4 * sh).toFixed(2) + '"/>' +
   '<g id="' + k + 'brand"></g>' +
 '</g>' +
 '<g id="' + k + 'mane"></g>' +
@@ -89,7 +92,7 @@
   '<g clip-path="url(#' + k + 'headClip)">' +
     '<ellipse cx="170" cy="80" rx="52" ry="50" fill="url(#' + k + 'hiR)" opacity=".72"/>' +
     '<ellipse cx="92" cy="49" rx="76" ry="15" fill="url(#' + k + 'hiR)" opacity=".62" transform="rotate(-15 92 49)"/>' +
-    '<ellipse cx="118" cy="136" rx="80" ry="26" fill="url(#' + k + 'shR)" opacity=".75" transform="rotate(11 118 136)"/>' +
+    '<ellipse cx="118" cy="136" rx="80" ry="26" fill="url(#' + k + 'shR)" opacity="' + (.75 * (.4 + .6 * sh)).toFixed(2) + '" transform="rotate(11 118 136)"/>' +
     '<ellipse cx="16" cy="88" rx="40" ry="42" fill="url(#' + k + 'mzR)"/>' +
     blaze + headMarks +
     '<path d="M136 66 C112 74 90 79 66 82" fill="none" stroke="' + c.detail + '" stroke-width="2.6" opacity=".5" stroke-linecap="round"/>' +
@@ -162,12 +165,15 @@
     // dapples: soft lighter spots, scattered by a fixed seed so they are the same every time
     var dapN = [], D = look.dapples;
     if (D) {
-      var seed = D.seed || 7, rnd = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-      var r0 = (D.r || [7, 13])[0], r1 = (D.r || [7, 13])[1];
-      for (var di = 0; di < (D.neck === undefined ? 22 : D.neck); di++) dapN.push({ u: .12 + rnd() * .9, v: .14 + rnd() * .74, el: mkIn(dapplesG, { tag: 'circle', r: (r0 + rnd() * (r1 - r0)).toFixed(1), fill: D.fill, opacity: D.opacity || .2 }) });
-      for (var dj = 0; dj < (D.body === undefined ? 40 : D.body); dj++) {
-        var bx = 610 + rnd() * 440, by = 440 + rnd() * 330;
-        mkIn(dapplesG, { tag: 'circle', cx: bx.toFixed(0), cy: by.toFixed(0), r: (r0 + rnd() * (r1 - r0)).toFixed(1), fill: D.fill, opacity: D.opacity || .2 });
+      var seed = D.seed || 7, rnd = function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      var r0 = (D.r || [5, 9])[0], r1 = (D.r || [5, 9])[1], keep = D.density === undefined ? .7 : D.density;
+      for (var gu = .16; gu < 1.0; gu += .11) for (var gv = .2; gv < .9; gv += .17) {
+        if (rnd() > keep) continue;
+        dapN.push({ u: gu + (rnd() - .5) * .08, v: gv + (rnd() - .5) * .12, el: mkIn(dapplesG, { tag: 'circle', r: (r0 + rnd() * (r1 - r0)).toFixed(1), fill: D.fill, opacity: D.opacity || .2 }) });
+      }
+      for (var gx = 612; gx < 1060; gx += 44) for (var gy = 436; gy < 700; gy += 38) {
+        if (rnd() > keep) continue;
+        mkIn(dapplesG, { tag: 'circle', cx: (gx + (rnd() - .5) * 30).toFixed(0), cy: (gy + (rnd() - .5) * 26).toFixed(0), r: (r0 + rnd() * (r1 - r0)).toFixed(1), fill: D.fill, opacity: D.opacity || .2 });
       }
     }
 
@@ -182,7 +188,7 @@
       if (op) p.setAttribute('opacity', op);
       mane.appendChild(p); return p;
     }
-    var massW = M.light ? mk(M.light) : null, massB = mk(M.dark), massG = M.light ? mk(M.gray) : null;
+    var massW = M.light ? mk(M.light) : null, massB = mk(M.dark), massG = M.light ? mk(M.gray) : null, massO = M.over ? mk(M.over) : null;
     var N = 40, SPLIT = M.split, st = [];
     for (var i = 0; i < N; i++) {
       var u = .02 + .95 * i / (N - 1), dark = u < SPLIT;
@@ -308,7 +314,7 @@
 
     function draw(time) {
       var cur = horse.cur, I = horse.inp;
-      var phi = q(cur.neck, .05) * Math.PI / 180, bob = reduce ? 0 : q(Math.sin(time * 1.1) * 1.4, .5), hd = q(cur.head, .05);
+      var phi = q(cur.neck, .05) * Math.PI / 180, bob = reduce ? 0 : (horse.walking ? q(Math.sin(time * 9) * 5 * horse.walking, .5) : q(Math.sin(time * 1.1) * 1.4, .5)), hd = q(cur.head + (horse.walking && !reduce ? Math.sin(time * 9 + 1) * 2.2 * horse.walking : 0), .05);
       var Px = BX - L * Math.cos(phi), Py = BY - L * Math.sin(phi) + bob;
       var a = hd * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
       function hw(x, y) { var dx = (x - POLLX) * HS, dy = (y - POLLY) * HS; return [Px + dx * ca - dy * sa, Py + dx * sa + dy * ca]; }
@@ -378,6 +384,11 @@
           put(massG, 'd', massPath(pts, split, Math.min(N - 1, split + 2), nx, ny));
           put(massB, 'd', massPath(pts, 0, split, nx, ny));
         } else put(massB, 'd', massPath(pts, 0, N - 1, nx, ny));
+        if (massO) {
+          var po = [];
+          for (var i3 = 0; i3 < N; i3++) { var pb = pts[i3].b, ptt = pts[i3].t, kk = .5 + .16 * Math.sin(i3 * 1.9 + 2); po.push({ b: pb, t: [lerp(pb[0], ptt[0], kk) + 7 * Math.sin(i3 * 1.3), lerp(pb[1], ptt[1], kk)] }); }
+          put(massO, 'd', massPath(po, 0, N - 1, nx, ny));
+        }
       }
 
       // freeze mark: sits under the crest about a third of the way down the neck, following its line
@@ -393,7 +404,7 @@
         forehead: hw(150, 18), poll: [Px, Py], ears: hw(196, -30), chin: hw(64, 110), hatSpot: hw(200, -6),
         neckA: [lerp(cs[0], th[0], .5), lerp(cs[1], th[1], .5)], neckB: [lerp(W[0], U[0], .42), lerp(W[1], U[1], .42)],
         maneBase: (function () { var q = bez(cs, c1, c2, W, .86); return [q[0] - nx * 30, q[1] - ny * 30]; })(),
-        withers: W, shoulder: [668, 556], chest: [U[0] + 40, 690]
+        withers: W, shoulder: [668, 556], chest: [U[0] + 40, 690], neckTop: Nk(.22, .38), throat: th
       };
 
       // ears
@@ -439,7 +450,11 @@
         put(halterG, 'display', hs >= 2 ? 'inline' : 'none'); put(crownG, 'display', hs >= 3 ? 'inline' : 'none');
         if (hs >= 3) {
           var ck = hw(64, 112);
-          var dd = 'M' + P(ck) + ' C' + f(ck[0] + 4 + sway) + ' ' + f(ck[1] + 60) + ' ' + f(ck[0] - 14 + sway) + ' ' + f(ck[1] + 150) + ' ' + f(ck[0] - 6) + ' 820';
+          var dd;
+          if (I.leadTo) {
+            var lx = (I.leadTo[0] - place.x) / place.s, ly = (I.leadTo[1] - place.y) / place.s, slack = Math.max(20, 110 - Math.abs(lx - ck[0]) * .25);
+            dd = 'M' + P(ck) + ' Q' + f((ck[0] + lx) / 2) + ' ' + f(Math.max(ck[1], ly) + slack) + ' ' + f(lx) + ' ' + f(ly);
+          } else dd = 'M' + P(ck) + ' C' + f(ck[0] + 4 + sway) + ' ' + f(ck[1] + 60) + ' ' + f(ck[0] - 14 + sway) + ' ' + f(ck[1] + 150) + ' ' + f(ck[0] - 6) + ' 820';
           put(lead, 'd', dd); put(lead2, 'd', dd);
         } else { put(lead, 'd', ''); put(lead2, 'd', ''); }
         put(lead, 'stroke', H.leadDark); put(lead, 'stroke-width', 7.5); put(lead2, 'stroke', H.lead); put(lead2, 'stroke-width', 5);

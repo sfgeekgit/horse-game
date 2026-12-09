@@ -26,3 +26,15 @@ clip snort.mp3    snort_alarm_2.mp3            2.4   3.4   -3
 clip bell.mp3     bells_sleigh_shakes_2.mp3    0.2   1.5   -4
 clip munch.mp3    chew_grass_2.mp3             16.0  24.0  -8
 clip amb_day.mp3  amb_day_california_quail_2.mp3 300.0 384.0 -12 "afade=t=in:d=2,afade=t=out:st=82:d=2"
+clip whinny.mp3   whinny_1.mp3                 0.0   2.0   -4
+clip whinny_far.mp3 whinny_distant_1.mp3       4.3   6.1   -9
+clip crunch.mp3   chew_carrot_1.mp3            3.5   6.0   -6
+clip walk.mp3     hooves_walk_dirt_1.mp3       1.0   7.0   -9
+clip trot.mp3     hooves_walk_dirt_road_3.mp3  30.0  34.0  -8
+clip stomp.mp3    hooves_pawing_stomp_1.mp3    6.0   6.5   -8
+clip turkey.mp3   turkey_gobble_3.mp3          0.0   2.1   -7
+clip bells_loop.mp3 bells_sleigh_loop_90bpm_1.mp3 0.0 10.667 -8
+clip owls.mp3     owl_great_horned_4_long.mp3  0.0   60.0  -8 "afade=t=in:d=2,afade=t=out:st=58:d=2"
+clip hawk.mp3     hawk_red_tailed_1.mp3        6.0   7.0   -10
+clip raven.mp3    raven_3_overhead.mp3         0.5   3.0   -10
+clip coyote.mp3   coyote_1_yellowstone_nps.mp3 50.5  58.5  -14 "lowpass=f=3500"

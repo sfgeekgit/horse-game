@@ -28,8 +28,8 @@
   var OHP = window.OHP;
   OHP.horses = OHP.horses || {};
   OHP.horses.mylli = {
-    id: 'mylli', n: 1, name: 'Mylli', trait: 'forgives everything', pronoun: 'he',
-    look: OHP.looks.mylli, place: { x: 390, y: 30, s: .92 }, showMood: true,
+    id: 'mylli', n: 1, name: 'Mylli', trait: 'forgives everything', where: 'The saddling area',
+    look: OHP.looks.mylli, place: { x: 390, y: 30, s: .92 }, backdrop: 'saddling', showMood: true,
     cfg: {
       forgiving: true, trust0: .3, trustGain: .3, sens: .8, fall: .5, vNear: 240, itemWary: .2, joyNeed: 700,
       like: { mane: 1, neck: .45, shoulder: .3, face: .35, ears: .3, muzzle: .1 }
@@ -37,9 +37,11 @@
     intro: {
       title: 'Mylli',
       tag: 'Mustang. Rock star. Forgives everything.',
-      text: 'It is the morning of the Jingle Bell ride, and Mylli needs his elf hat. Most horses would not put up with this. Mylli takes to things like a duck to water, which makes him the right horse to practise on.',
+      text: 'Mylli needs his elf hat. Most horses would not put up with an elf hat. Mylli takes to things like a duck to water, which makes him the right horse to practise on.',
       button: 'Walk up to him'
     },
+    setup: function (c) { c.stage.prop('hat', 'hat', 116, 420, { rot: -6, r: 85 }); },
+    ready: function (c) { c.audio.play('nicker', { vol: .9, delay: .4 }); },
     // remarks that can come at any point
     on: {
       sign: function (c) {
@@ -91,11 +93,11 @@
       { id: 'pick',
         say: 'His elf hat is on the fence post. Click it to pick it up.',
         hint: 'The hat is on the post at the far left. Click it.',
-        markAt: 'hatHome', markNow: true,
-        enter: function (c) { c.stage.setHatGlow(true); },
+        mark: 'hat', markNow: true,
+        enter: function (c) { c.stage.props.hat.glow(true); },
         on: { click: function (c, p) {
-          var hh = c.stage.hatHome;
-          if (Math.abs(p[0] - hh[0]) < 80 && Math.abs(p[1] - (hh[1] - 20)) < 90) { c.stage.showHatProp(false); c.stage.setHatGlow(false); c.enc.pickUp('hat'); c.audio.play('bell', { vol: .5 }); }
+          var pr = c.stage.props.hat;
+          if (pr && pr.hit(p)) { pr.remove(); c.enc.pickUp('hat'); c.audio.play('bell', { vol: .5 }); }
         } },
         until: function (s) { return s.item === 'hat'; } },
       { id: 'hatsniff',
@@ -109,17 +111,15 @@
         say: 'Now bring it up over his ears, and click to put it on.',
         hint: 'Hold the hat over his ears, where the ring is, and click.',
         mark: 'hatSpot', markNow: true,
-        on: { click: function (c, p) {
-          var hs = c.horse.point('hatSpot'), d = Math.sqrt((p[0] - hs[0]) * (p[0] - hs[0]) + (p[1] - hs[1]) * (p[1] - hs[1]));
-          if (d > 95) return;
+        on: { click: function (c) {
+          if (!OHP.kit.near(c, 'hatSpot', 95)) return;
           if (c.st.T > .5) { c.remark('Not while his head is up. Wait for him to settle, then try.', 4); return; }
           c.enc.drop(); c.horse.inp.hat = true; c.horse.jingle = 1; c.audio.play('bell', { vol: .9 }); c.set('placed');
         } },
         until: function (s, c) { return c.flag('placed'); } },
       { id: 'done', quiet: true,
         say: 'Mylli is an elf. He has decided this is fine.',
-        enter: function (c) { c.st.open.ears = true; c.later(4.5, function () { c.finish(); }); },
-        until: function () { return false; } }
+        enter: function (c) { c.st.open.ears = true; c.later(4.5, function () { c.finish(); }); } }
     ],
     card: {
       photo: 'img/herd/mylli.jpg', name: 'Mylli', kind: 'Mustang',

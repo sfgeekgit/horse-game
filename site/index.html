@@ -10,24 +10,42 @@
 <body>
 <header class="bar">
   <div class="brand"><span class="brand-t">Orinda Horseplay</span><span class="brand-s">A horse game</span></div>
-  <div class="prog" aria-live="polite"><span id="progText">Horses ready: 0 of 6</span><span class="meter"><i id="progFill"></i></span></div>
+  <div class="prog" aria-live="polite"><span id="progText">Horses ready: 0 of 7</span><span class="meter"><i id="progFill"></i></span></div>
+  <button type="button" id="herdBtn" class="mute">Meet the herd</button>
   <button type="button" id="mute" class="mute">Sound is on</button>
 </header>
 <main>
   <div class="stage" id="stage">
     <svg id="scene" role="img" aria-label="A horse standing in a green hillside pasture"></svg>
+    <div class="map" id="map"></div>
     <div class="who" id="who"><b id="whoName"></b><span id="whoTrait"></span><span class="mood" id="mood"></span></div>
     <p class="caption" id="caption" aria-live="polite"></p>
     <div class="card" id="card"></div>
   </div>
 </main>
+<div class="herd" id="herd"></div>
 <footer class="foot">Not an official Orinda Horse Association site. Made by a friend of the herd.</footer>
 <script src="js/log.js"></script>
 <script src="js/horse.js"></script>
-<script src="js/horses/mylli.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/encounter.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/legs.js"></script>
+<script src="js/herd.js"></script>
+<script src="js/horses/mylli.js"></script>
+<script src="js/horses/reya.look.js"></script>
+<script src="js/horses/fancy_ivy.look.js"></script>
+<script src="js/horses/smoken_charlie.look.js"></script>
+<script src="js/horses/buckeye.look.js"></script>
+<script src="js/horses/hawkeye.look.js"></script>
+<script src="js/horses/iskra.look.js"></script>
+<script src="js/horses/fancy_ivy.js"></script>
+<script src="js/horses/bachelors.js"></script>
+<script src="js/horses/iskra.js"></script>
+<script src="js/horses/hawkeye.js"></script>
+<script src="js/horses/reya.js"></script>
+<script src="js/map.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

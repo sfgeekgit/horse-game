@@ -13,9 +13,9 @@ const SHOW_ALL = args.has('--all');
 const SHOW_EVENTS = args.has('--events');
 const OWN_IPS = new Set(['143.110.158.60', '127.0.0.1', '::1']);
 
-// The order of the game's milestones, earliest first. "Furthest" is the last
-// of these a browser has reached. Extend this list as the game grows.
-const STEPS = ['open', 'start', 'horse1', 'horse2', 'horse3', 'horse4', 'horse5', 'horse6', 'finish'];
+// The six encounters, by the number the game logs when one is finished ("horse1" ... "horse6").
+// After Mylli the next three can be done in any order, so what matters is which, not how far.
+const HORSES = { horse1: 'Mylli', horse2: 'Fancy Ivy', horse3: 'Buckeye and Smoken Charlie', horse4: 'Iskra', horse5: 'Hawkeye', horse6: 'Reya' };
 
 function readLog() {
   const sh = `for f in ${LOG_GLOB}; do [ -e "$f" ] || continue; case "$f" in *.gz) zcat "$f";; *) cat "$f";; esac; done`;
@@ -64,7 +64,7 @@ for (const line of readLog().split('\n')) {
   const id = q.get('id') || '(none)';
   const tester = q.get('tester') === '1' || OWN_IPS.has(ip) || /HeadlessChrome|curl/.test(ua);
   let b = browsers.get(id);
-  if (!b) browsers.set(id, b = { id, tester: false, first: d.ts, last: d.ts, ips: new Set(), visits: new Set(), dev: '', tz: '', lang: '', events: [], furthest: -1, secs: 0 });
+  if (!b) browsers.set(id, b = { id, tester: false, first: d.ts, last: d.ts, ips: new Set(), visits: new Set(), dev: '', tz: '', lang: '', events: [], done: new Set(), started: false, finished: false, looks: 0, herd: 0, secs: 0 });
   b.tester = b.tester || tester;
   b.last = Math.max(b.last, d.ts); b.first = Math.min(b.first, d.ts);
   b.ips.add(ip);
@@ -78,8 +78,11 @@ for (const line of readLog().split('\n')) {
   if (ev === 'step') b.lastStep = `${q.get('d_h')}: ${q.get('d_s')}`;
   if (ev === 'hint') b.hints = (b.hints || 0) + 1;
   if (ev === 'leave' && q.get('d_at')) b.leftAt = q.get('d_at');
-  const i = STEPS.indexOf(ev);
-  if (i > b.furthest) b.furthest = i;
+  if (HORSES[ev]) b.done.add(ev);
+  if (ev === 'start') b.started = true;
+  if (ev === 'finish') b.finished = true;
+  if (ev === 'look' || ev === 'clue') b.looks++;
+  if (ev === 'herd') b.herd++;
 }
 
 const list = [...browsers.values()].filter((b) => SHOW_ALL || !b.tester).sort((a, b) => a.first - b.first);
@@ -93,14 +96,15 @@ for (const b of list) {
   const perVisit = new Map();
   for (const e of b.events) perVisit.set(e.v, Math.max(perVisit.get(e.v) || 0, e.s));
   const secs = [...perVisit.values()].reduce((a, n) => a + n, 0);
-  const far = b.furthest >= 0 ? STEPS[b.furthest] : '(no milestone)';
+  const did = [...b.done].sort().map((k) => HORSES[k]);
+  // Scanners that watch for new sites load the page once, run its script and leave.
+  const scanner = !b.started && secs < 5 && b.visits.size <= 1 && !/^America\//.test(b.tz);
   console.log(`${b.id}${b.tester ? '  [test]' : ''}`);
   console.log(`  device:   ${b.dev}${b.tz ? ', ' + b.tz : ''}${b.lang ? ', ' + b.lang : ''}`);
   console.log(`  address:  ${[...b.ips].join(', ')}`);
   console.log(`  seen:     ${when(b.first)} to ${when(b.last)}, ${b.visits.size || 1} visit(s), about ${Math.round(secs / 60)} min with the page open`);
-  // Scanners that watch for new sites load the page once, run its script and leave.
-  const scanner = b.furthest <= 0 && secs < 5 && b.visits.size <= 1 && !/^America\//.test(b.tz);
-  console.log(`  furthest: ${far}${far === 'finish' ? '  (played to the end)' : ''}${scanner ? '  (opened and left at once, time zone not American: probably an automated scanner)' : ''}`);
+  console.log(`  played:   ${b.finished ? 'the whole game, to the ride at the end' : did.length ? `${did.length} of 6 encounters: ${did.join(', ')}` : b.started ? 'started, no horse finished yet' : 'opened the page, did not start'}${scanner ? '  (probably an automated scanner)' : ''}`);
+  if (b.looks || b.herd) console.log(`  also:     looked at ${b.looks} thing(s) on the map${b.herd ? `, opened the herd gallery ${b.herd} time(s)` : ''}`);
   if (b.lastStep) console.log(`  last step: ${b.lastStep}${b.hints ? `, needed ${b.hints} hint(s)` : ''}${b.leftAt ? `, closed the page at ${b.leftAt}` : ''}`);
   if (SHOW_EVENTS) for (const e of b.events) console.log(`     ${when(e.ts)}  +${e.s}s  ${e.ev}${e.extra ? '  ' + e.extra : ''}`);
   console.log('');

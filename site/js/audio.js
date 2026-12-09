@@ -6,7 +6,10 @@
   var ctx = null, master = null, buffers = {}, loops = {}, wanted = {}, muted = false;
   var FILES = {
     nicker: 'audio/nicker.mp3', blow1: 'audio/blow1.mp3', blow2: 'audio/blow2.mp3', sniff: 'audio/sniff.mp3',
-    snort: 'audio/snort.mp3', bell: 'audio/bell.mp3', munch: 'audio/munch.mp3', amb_day: 'audio/amb_day.mp3'
+    snort: 'audio/snort.mp3', bell: 'audio/bell.mp3', munch: 'audio/munch.mp3', amb_day: 'audio/amb_day.mp3',
+    whinny: 'audio/whinny.mp3', whinny_far: 'audio/whinny_far.mp3', crunch: 'audio/crunch.mp3', walk: 'audio/walk.mp3', trot: 'audio/trot.mp3',
+    stomp: 'audio/stomp.mp3', turkey: 'audio/turkey.mp3', bells_loop: 'audio/bells_loop.mp3', owls: 'audio/owls.mp3', hawk: 'audio/hawk.mp3',
+    raven: 'audio/raven.mp3', coyote: 'audio/coyote.mp3'
   };
   try { muted = localStorage.getItem('ohp.mute') === '1'; } catch (e) {}
 
@@ -27,7 +30,7 @@
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
-      for (var n in FILES) load(n);
+      ['nicker', 'blow1', 'blow2', 'sniff', 'snort', 'munch', 'walk'].forEach(load);
     },
     setMuted: function (m) {
       muted = !!m;

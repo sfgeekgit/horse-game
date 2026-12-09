@@ -7,7 +7,7 @@
   OHP.looks = OHP.looks || {};
   OHP.looks.fancy_ivy = {
     id: 'fancy_ivy',
-    headScale: 1.3, neckLen: 305, neckArch: 1.05, neckThick: .3, eyeScale: 1.38, brow: .45,
+    headScale: 1.33, neckLen: 302, neckArch: 1.05, neckThick: .3, eyeScale: 1.38, brow: .45,
     colors: {
       coatTop: '#8c4a2b', coatMid: '#6c331d', coatLow: '#431d10',
       hi: '#b86f44', detail: '#9c5835', muzzle: '#2b1f1b',
@@ -18,7 +18,7 @@
     },
     headMarks: [
       // star, then a narrow uneven strip down the face, widening into a snip over the nose
-      { d: 'M152 12 C142 12 134 18 133 25 C126 27 116 29 106 31 C96 33 86 37 74 39 C64 41 56 45 46 46 C38 47 30 47 22 50 C12 54 8 60 10 66 C12 72 18 76 26 74 C32 72 34 68 37 64 C42 60 46 61 50 58 C58 54 64 54 72 51 C82 48 92 44 102 43 C112 41 118 37 128 37 C134 40 140 43 148 41 C158 39 166 32 165 23 C164 16 160 12 152 12 Z', fill: '#f5efe4' }
+      { d: 'M152 12 C142 12 134 18 133 25 C126 27 116 29 106 31 C96 33 86 37 74 39 C64 41 56 45 46 46 C38 47 30 47 22 50 C12 54 8 60 10 66 C12 72 18 76 26 74 C32 72 34 68 37 64 C42 58 46 57 50 55 C58 51 64 50 72 47 C82 44 92 40 102 39 C112 37 118 34 128 35 C134 40 140 43 148 41 C158 39 166 32 165 23 C164 16 160 12 152 12 Z', fill: '#f5efe4' }
     ],
     neckMarks: [
       { pts: [[.74, -.08], [.9, -.08], [1.08, -.08], [1.26, .02], [1.24, .22], [1.16, .4], [1.1, .58], [1.0, .5], [.96, .34], [.86, .26], [.8, .12]], fill: '#f3ece1' }
@@ -27,6 +27,6 @@
       { d: 'M588 384 C630 370 690 374 742 394 C756 414 744 432 752 452 C760 476 740 486 738 508 C736 534 718 560 694 562 C672 564 664 588 644 584 C620 578 628 548 612 532 C596 516 584 500 590 470 C594 444 584 420 588 384 Z', fill: '#f3ece1' }
     ],
     mane: { split: 2, dark: '#18120f', strandDark: '#2e231e', strandLight: '#3c2f28', len: [58, 46, 12], wave: 3 },
-    halter: { rope: '#7b3fa8', dark: '#4a2168', light: '#b88ad8', lead: '#7b3fa8', leadDark: '#4a2168' }, halterOn: false
+    halter: { rope: '#8646bf', dark: '#4b2270', light: '#c9a2ec', lead: '#8646bf', leadDark: '#4b2270' }, halterOn: false
   };
 })();

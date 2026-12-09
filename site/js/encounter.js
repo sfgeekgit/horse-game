@@ -40,7 +40,11 @@
     joyNeed: 900,         // scene units of good scratching to fill her up
     sniffR: 100, sniffTime: 1.25,
     itemWary: .3,         // extra bubble while a thing she has not sniffed is in the hand
-    forgiving: false      // true: she never leaves, whatever you do
+    forgiving: false,     // true: she never leaves, whatever you do
+    leaveAt: .96,         // tension at which she has had enough and goes
+    noProx: false,        // true: a hand close by does not bother her at all (it is speed, or something else, that does)
+    letdownTime: 2.9,     // how long a let-down takes from blink to breath
+    trustEase: 0          // how much less a hand bothers her once she trusts it (0 none, .5 half as much at full trust)
   };
 
   function sdist(z, p) {
@@ -52,6 +56,8 @@
     } else { var dx = ax - p[0], dy = ay - p[1]; d = Math.sqrt(dx * dx + dy * dy); }
     return d - z.r;
   }
+
+  OHP.sdist = sdist;
 
   OHP.makeEncounter = function (stage, horse, cfgIn, emit) {
     var cfg = {}; for (var k in DEFAULTS) cfg[k] = DEFAULTS[k];
@@ -66,11 +72,11 @@
       rub: { shoulder: 0, neck: 0, mane: 0, face: 0, ears: 0, muzzle: 0 }, joy: 0, enjoy: 0, rubRate: 0,
       sniffT: 0, sniffCool: 0, sniffed: false, item: null, itemSniffed: false, itemTrust: 0,
       away: 0, refuseCool: 0, overT: 0, forgiveCool: 0, bellCool: 0, spookCool: 0, time: 0, munch: 0,
-      lastD: 9999, floor: 0
+      lastD: 9999, floor: 0, sniffs: {}, extraPush: 0, hold: false, wiggle: 0, lastDir: 0, turns: []
     };
     var enc = { st: st, cfg: cfg, horse: horse, running: false };
 
-    enc.pickUp = function (name) { st.item = name; st.itemSniffed = false; st.itemTrust = 0; stage.setHandItem(name); };
+    enc.pickUp = function (name, art) { st.item = name; st.itemSniffed = false; st.itemTrust = 0; stage.setHandItem(name, art); };
     enc.drop = function () { st.item = null; stage.setHandItem(null); };
     // she has seen the hand: she stays this alert until it goes quiet
     enc.notice = function (level) { st.floor = Math.max(st.floor, level); st.T = Math.max(st.T, level); };
@@ -96,7 +102,7 @@
       if (L.s === 0 && L.t > .5) { L.s = 1; horse.blink(); }
       if (L.s === 1 && L.t > .9) { L.s = 2; horse.lickChew(); emit('chew'); }
       if (L.s === 2 && L.t > 2.1) { L.s = 3; horse.blow(); A.play(Math.random() < .5 ? 'blow1' : 'blow2', { vol: .8 }); }
-      if (L.t > 2.9) {
+      if (L.t > cfg.letdownTime) {
         st.letdown = null; st.concerned = false; st.peak = 0; st.letdowns++;
         st.trust = Math.min(1, st.trust + cfg.trustGain);
         emit('letdown');
@@ -108,9 +114,15 @@
     enc.update = function (dt, real) {
       var h = stage.hand;
       st.time += dt;
+      if (st.hold) { h.moved = 0; h.dx = 0; h.dy = 0; h.clicks.length = 0; st.speed = 0; if (enc.onPose) enc.onPose(horse.inp, st, dt); horse.update(dt); stage.drawHand(0); return; }
       // ---- the hand
       var raw = h.present ? h.moved / Math.max(real || dt, .004) : 0; h.moved = 0;
       st.speed = lerp(st.speed, raw, 1 - Math.exp(-dt * 11));
+      // shaking the hand to and fro: count how often it has reversed direction lately
+      var hdx = h.dx || 0; h.dx = 0; h.dy = 0;
+      if (Math.abs(hdx) > 1.5) { var dir = hdx > 0 ? 1 : -1; if (st.lastDir && dir !== st.lastDir) st.turns.push(st.time); st.lastDir = dir; }
+      while (st.turns.length && st.time - st.turns[0] > .7) st.turns.shift();
+      st.wiggle = lerp(st.wiggle, clamp(st.turns.length / 5), 1 - Math.exp(-dt * 10));
       var p = [h.x, h.y];
 
       // ---- where the hand is against the horse
@@ -120,7 +132,7 @@
         if (d < dmin) dmin = d;
         if (d <= 0 && !hit) hit = z;
         var R = (cfg.bubble[z.kind] || 120) * sc;
-        var pz = clamp(1 - Math.max(d, 0) / R);
+        var pz = cfg.noProx ? 0 : clamp(1 - Math.max(d, 0) / R);
         if (pz > prox) prox = pz;
       }
       if (!h.present) { dmin = 9999; prox = 0; hit = null; }
@@ -130,18 +142,24 @@
       // ---- how fast is too fast, here?
       var far = clamp(dmin / cfg.farDist), vOk = lerp(cfg.vNear, cfg.vFar, far * far);
       var over = clamp((st.speed - vOk) / vOk), near = clamp(1.1 - dmin / 760);
+      if (st.closing < -10) over *= .3;                               // a hand hurrying away is not a hand hurrying at her
       st.over = over;
 
       // a hand that appears from nowhere inside her space
       if (h.jumped) { h.jumped = false; st.speed = 0; if (prox > .25) st.T = Math.max(st.T, .3 + .35 * prox * cfg.sens); }
 
       // ---- what all that asks of her
-      if (st.speed < cfg.vQuiet) st.habit = Math.min(1, st.habit + cfg.habit * dt);
+      // she gets used to a hand that stays put: fully if it is still, less the more it drifts, and
+      // what she got used to was the hand where it was, so coming closer wears it off again
+      if (st.speed < cfg.vQuiet) st.habit = Math.min(1, st.habit + cfg.habit * dt * (1 - st.speed / cfg.vQuiet));
       else st.habit = Math.max(0, st.habit - dt * (.6 + st.speed / 400));
+      if (st.closing > 8 && prox > 0 && !st.contact) st.habit = Math.max(0, st.habit - dt * st.closing / 110);
       var moving = clamp(st.speed / cfg.vCalm) * (st.closing >= -20 ? 1 : .35);
       var push = prox * (cfg.presence * (1 - st.habit) + (1 - cfg.presence) * moving) * cfg.sens;
       push = Math.max(push, over * near * cfg.sens * 1.1);
       if (st.contact && st.enjoy > .2) push *= .4;                   // a good scratch is not pressure
+      push *= 1 - cfg.trustEase * st.trust;
+      push += st.extraPush;
       if (st.floor > 0) { push = Math.max(push, st.floor); if (st.speed < cfg.vQuiet) st.floor = Math.max(0, st.floor - dt * .9); }
       push = clamp(push);
 
@@ -193,8 +211,10 @@
           if (st.sniffT >= cfg.sniffTime) {
             st.sniffT = 0; st.sniffCool = 2.2;
             if (st.item) { st.itemSniffed = true; st.itemTrust = 1; } else st.sniffed = true;
-            st.trust = Math.min(1, st.trust + .08);
-            emit('sniff', st.item || 'hand');
+            // an introduction counts once for the hand and once for each new thing, not every time
+            var what = st.item || 'hand';
+            if (!st.sniffs[what]) { st.sniffs[what] = 1; st.trust = Math.min(1, st.trust + .08); }
+            emit('sniff', what);
           }
         } else if (st.sniffT > 0) st.sniffT = Math.max(0, st.sniffT - dt * 2);
       } else st.sniffT = 0;
@@ -207,7 +227,7 @@
       }
 
       // ---- too much
-      if (st.T >= .96) st.overT += dt; else st.overT = Math.max(0, st.overT - dt);
+      if (st.T >= cfg.leaveAt) st.overT += dt; else st.overT = Math.max(0, st.overT - dt);
       st.forgiveCool -= dt;
       if (st.overT > .35) {
         st.overT = 0;
@@ -233,6 +253,8 @@
       I.away = st.away;
       I.chewing = st.T < .22 && !st.letdown && st.enjoy < .2 && !sniffing && I.attention < .35;
       horse.sniffing = lerp(horse.sniffing, sniffing, 1 - Math.exp(-dt * 8));
+      st.reach = reach; st.sniffing = sniffing;
+      if (enc.onPose) enc.onPose(I, st, dt);
       horse.update(dt);
 
       // quiet hay-munching while she is at ease and not busy with you

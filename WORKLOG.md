@@ -35,3 +35,19 @@ Times are Pacific. Newest at the bottom.
   - Rendering: blur filters replaced by gradients, attributes only written when changed, hand on its own
     layer. Headless software rendering went from about 12 to about 40 frames a second.
   - NOT DONE: nobody has heard the sounds; no person has played it; feel numbers are first guesses.
+- 22:50 User played Mylli ("That's awesome. Proceed."). Building the rest.
+- 23:00 Rig extended (`site/js/horse.js`): face, neck and body markings, dapples, neck arch and thickness,
+  halter in stages, a lead rope that can run to the hand, a movable and walking horse. Reya's look
+  written from the approved reference. `docs/ART_BRIEF.md` describes the look format.
+- 23:10 Three Opus agents drew Fancy Ivy and Smoken Charlie, Buckeye and Hawkeye, and Iskra, from their
+  photos (`site/js/horses/*.look.js`). All five came back in about five minutes.
+
+## 2026-12-09
+
+- 00:10 Written: `stage.js` (backdrops per place, props, hand items), `map.js` (the map, its details,
+  the Hawkeye clue trail, the riders at the end), `main.js` (runner, cards, gallery, ending, saved
+  progress), `kit.js` (haltering steps), `legs.js` (the hoof-boot view), `herd.js` (31 horses, no
+  owners), and encounters for Fancy Ivy, the bachelors, Iskra, Hawkeye and Reya.
+- 00:20 `tools/check.js`: content checker (also run by `tools/deploy.sh`). Checks for 43 owner and
+  other names that must not appear on the site. `tools/bot.mjs <id>` plays one encounter;
+  `tools/tour.mjs` photographs a screen.

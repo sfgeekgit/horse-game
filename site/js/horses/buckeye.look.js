@@ -32,6 +32,6 @@
       { d: 'M145 27 C147 24 151 24 153 26 C154 28 152 31 149 31 C146 31 144 29 145 27 Z', fill: '#f7f1e8' }
     ],
     mane: { split: 2, dark: '#171314', strandDark: '#2c2426', strandLight: '#3a3033', len: [56, 44, 14], wave: 5, scallop: .6 },
-    halter: { rope: '#7a5232', dark: '#4a3020', light: '#a8805c', lead: '#c9a46a', leadDark: '#8a6a3c' }, halterOn: false
+    halter: { rope: '#a0703f', dark: '#5e3c22', light: '#d0a676', lead: '#d4b37c', leadDark: '#93723f' }, halterOn: false
   };
 })();
