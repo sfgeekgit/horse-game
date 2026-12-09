@@ -43,6 +43,9 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
 .caption { z-index: 3; position: absolute; left: 2.2cqw; top: 2.2cqw; width: 42cqw; margin: 0; padding: 1.1cqw 1.5cqw; border-radius: .9cqw; background: rgba(255, 254, 240, .93); border-left: .5cqw solid var(--band); font-size: 1.62cqw; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .25s; }
 .caption.show { opacity: 1; }
 .caption.remark { border-left-color: var(--ochre); }
+.help { display: none; position: absolute; left: 2.2cqw; bottom: 2.2cqw; z-index: 5; font: inherit; font-size: 1.35cqw; padding: .6cqw 1.2cqw; border-radius: .7cqw; border: .15cqw solid var(--band); background: rgba(255, 254, 240, .95); color: var(--ink); cursor: pointer; }
+.help.show { display: block; }
+.help:hover, .help:focus-visible { background: #fff; outline: none; }
 .caption.beat { border-left-color: var(--purple); }
 .caption.maptext { width: 50cqw; }
 .caption.choice { pointer-events: auto; z-index: 5; }
@@ -117,6 +120,18 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
 
 .foot { height: var(--foot-h); flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #40594f; }
 
+.turn { display: none; margin: 0; padding: 4px 12px 10px; text-align: center; font-size: 15px; color: #40594f; }
+@media (max-width: 720px) and (orientation: portrait) { .turn { display: block; } main { flex: none; } }
+/* short, wide screens (a phone on its side): a slimmer bar */
+@media (max-width: 960px) {
+  :root { --bar-h: 44px; --foot-h: 24px; }
+  .bar { gap: 10px; padding: 0 10px; }
+  .brand-t { font-size: 18px; letter-spacing: .6px; } .brand-s { display: none; }
+  .prog { font-size: 13px; gap: 8px; } .meter { width: 100px; height: 12px; }
+  .mute { font-size: 12.5px; padding: 4px 8px; }
+  .foot { font-size: 11.5px; }
+  main { padding: 6px; }
+}
 /* narrow screens: the bar wraps, the words get relatively bigger */
 @media (max-width: 720px) {
   :root { --bar-h: 78px; }
@@ -124,11 +139,11 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
   .brand-s { display: none; }
   .meter { width: 90px; }
   main { padding: 4px; align-items: flex-start; }
-  .caption { width: 62cqw; font-size: 2.5cqw; }
+  .caption { width: 70cqw; font-size: 3cqw; padding: 1.4cqw 2cqw; }
   .who b { font-size: 3.2cqw; } .who span { font-size: 2.1cqw; }
   .card-in, .card.done .card-in, .card.intro .card-in { width: 84cqw; font-size: 2.6cqw; }
   .card { background: rgba(209, 228, 221, .85); justify-content: center; }
-  .small, .kicker { font-size: 2.1cqw; } .go { font-size: 2.9cqw; } .go.small { font-size: 2.4cqw; }
+  .small, .kicker { font-size: 2.1cqw; } .go { font-size: 2.9cqw; } .go.small { font-size: 2.4cqw; } .help { font-size: 2.3cqw; }
   .map .horse b { font-size: 2.5cqw; } .map .horse span { font-size: 1.9cqw; } .map .detail, .map .clue { width: 3.6cqw; height: 3.6cqw; } .map .place { font-size: 1.7cqw; }
   .caption.maptext { width: 80cqw; }
 }

@@ -314,7 +314,9 @@
 
     function draw(time) {
       var cur = horse.cur, I = horse.inp;
-      var phi = q(cur.neck, .05) * Math.PI / 180, bob = reduce ? 0 : (horse.walking ? q(Math.sin(time * 9) * 5 * horse.walking, .5) : q(Math.sin(time * 1.1) * 1.4, .5)), hd = q(cur.head + (horse.walking && !reduce ? Math.sin(time * 9 + 1) * 2.2 * horse.walking : 0), .05);
+      var phi = q(cur.neck, .05) * Math.PI / 180, bob = reduce || horse.walking ? 0 : q(Math.sin(time * 1.1) * 1.4, .5), hd = q(cur.head, .05);
+      var wb = horse.walking && !reduce ? q(Math.sin(time * 9) * 5 * horse.walking, .5) : 0;
+      put(root, 'transform', 'translate(' + f(place.x) + ' ' + f(place.y + wb) + ') scale(' + place.s + ')');
       var Px = BX - L * Math.cos(phi), Py = BY - L * Math.sin(phi) + bob;
       var a = hd * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
       function hw(x, y) { var dx = (x - POLLX) * HS, dy = (y - POLLY) * HS; return [Px + dx * ca - dy * sa, Py + dx * sa + dy * ca]; }

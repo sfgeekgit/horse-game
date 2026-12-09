@@ -1,5 +1,5 @@
 // Hawkeye: big, anxious, and in your space. He reverses the rule every other horse taught.
-// Backing away from him is what taught him to crowd, so you hold your ground, ask him back
+// Backing away from a crowding horse rewards the crowding, so you hold your ground, ask him back
 // with the lightest signal that works (a small quick wiggle of the hand), and go completely
 // quiet the instant he moves. The quiet is the reward.
 (function () {
@@ -10,8 +10,8 @@
 
   var steps = [
     { id: 'crowd',
-      say: 'Hawkeye has found Reya, he is very pleased with himself, and he is coming over to tell you about it from extremely close up. With every other horse you back off. With Hawkeye, backing off is the mistake. Hold your hand out and keep it where it is.',
-      hint: 'Put the pointer in front of him and leave it there. Let him walk into it.',
+      say: 'Hawkeye has found Reya and is very pleased with himself. He is coming over to tell you about it, from extremely close up. With every other horse you back off. With Hawkeye, backing off is the mistake. Hold your hand out and keep it there.',
+      hint: 'Put the pointer in front of him and keep it there. Do not back away as he comes.',
       until: function (s, c) { return c.v.crowdT > 1.2; } },
     { id: 'ask',
       say: 'He is in your space. Do not retreat. Ask him to move instead: give your hand a small, quick wiggle, right in front of his nose. The moment he steps back, stop dead.',
@@ -19,17 +19,15 @@
       hintAfter: 35,
       mark: 'sniff', markNow: true,
       until: function (s, c) { return c.v.respect >= 3 && !c.v.stepping; } }
-  ].concat(kit.haltering({ pick: 'He is standing at arm\'s length with a soft eye. For Hawkeye, that is a diploma. His halter is on the post: click it.' }, {}).slice(0, 1)).concat([
-    { id: 'on',
-      say: 'He has worn one of these for years. Let him sniff it, then hold it up under his nose and click: nose in, strap over, done.',
-      hint: 'Hold the halter still in front of his nose until he sniffs it. Then click with it at his nose.',
-      mark: 'sniff',
-      on: { click: function (c) {
-        if (!kit.near(c, 'muzzle', 110)) return;
-        if (!c.st.itemSniffed) { c.remark('Let him sniff it first. Big does not mean he likes surprises.', 4); return; }
-        c.horse.inp.halter = 3; c.enc.drop(); c.audio.play('blow1', { vol: .6 });
-      } },
-      until: function (s, c) { return c.horse.inp.halter >= 3; } },
+  ].concat(kit.haltering({
+    pick: 'He is standing at arm\'s length with a soft eye. For Hawkeye, that is a diploma. His halter is on the post: click it.',
+    sniff: 'Let him sniff it. Big does not mean he likes surprises.',
+    sniffed: 'Sniffed. No objection.',
+    rope: 'Lead rope over his neck first, a hand behind his ears. With a horse this size you want something to hold. Hold it there and click.',
+    nose: 'Noseband next. Bring it up under his nose from below, and click.',
+    crown: 'Then the crown piece over his poll, behind his ears, fastened on his near side. Click.',
+    wait: 'Not while his head is up. Give him a moment.'
+  }, { calm: .55 })).concat([
     { id: 'lead',
       say: 'Now lead him off to the gate: move your hand away to the left. Reya is twenty yards behind him, pretending she has not noticed any of this.',
       hint: 'Move the pointer over to the far left of the picture.',
@@ -47,7 +45,7 @@
     intro: {
       title: 'Hawkeye',
       tag: 'Tall chestnut gelding. Crowds you.',
-      text: 'There he is. Hawkeye loves Reya more than any other horse on the place, and he jumped the fence to come and stand near her. He is big, athletic, a little anxious about where everybody is, and goofy with people. He also believes your personal space is his.',
+      text: 'Hawkeye loves Reya, probably more than any other horse here, and he has jumped the fence to be near her. Big, athletic, goofy with people, a little anxious about where everybody is. He believes your personal space is his. With him, the usual rule runs backward.',
       button: 'Walk up'
     },
     ready: function (c) {
@@ -99,7 +97,7 @@
       if (!parked && level && gap > S + 12 && gap < 760) {
         var away = Math.max(0, Math.min(1, -v.hv / 180)), sp = 38 + 150 * away;
         horse.setPlace(Math.max(-60, x - sp * dt)); horse.walking = .35 + .5 * away;
-        if (away > .6 && !c.flag('backed')) { v.backT = (v.backT || 0) + dt; if (v.backT > .5) { c.set('backed'); c.remark('You backed up, so he came with you. That is exactly how he learned to do it. Hold your ground.', 6); } }
+        if (away > .6 && !c.flag('backed')) { v.backT = (v.backT || 0) + dt; if (v.backT > .5) { c.set('backed'); c.remark('You backed up, so he came with you. Backing off rewards a horse for crowding. Hold your ground.', 6); } }
       } else if (!parked && level && gap <= S + 12 && gap > -120) { v.crowding = true; v.crowdT += dt; }
 
       // the ask: a small quick wiggle in front of him
@@ -108,14 +106,13 @@
       if (v.ask > 1.05) { v.stepping = true; v.stepT = 0; v.crowding = false; c.audio.play('stomp', { vol: .35 }); if (!c.flag('stepped')) { c.set('stepped'); c.remark('He stepped back. Now go quiet. Instantly.', 4); } }
     },
     on: {
-      spook: function (c) { c.remark('That was a lot of arm. He is anxious, not hard of hearing. Smaller.', 5); },
-      sniff: function (c, what) { if (what === 'halter') c.remark('Sniffed. Hold it up under his nose and click.', 4); }
+      spook: function (c) { c.remark('That was a lot of arm. A small, quick wiggle is all it takes. Smaller.', 5); },
     },
     steps: steps,
     card: {
       photo: 'img/herd/hawkeye.jpg', name: 'Hawkeye', kind: 'Tall chestnut gelding',
       line: 'Reya\'s boyfriend.',
-      facts: ['Loves Reya, probably more than any other horse here. Has been known to jump a fence to go and see her, which is not always the best thing.', 'Very strong, muscular and athletic. Possibly a Tennessee Walker.', 'Thinks of himself as a boss horse, and likes his mares around him.', 'Goofy up close with people, and needs reminding how much space a big horse takes up.']
+      facts: ['Loves Reya, probably more than any other horse here. Has been known to jump a fence to go see her, which is not always the best thing.', 'Very strong, muscular and athletic. Possibly a Tennessee Walker.', 'Thinks of himself as a boss horse, and likes his mares around him.', 'Goofy up close with people, and needs reminding how much space a big horse takes up.']
     }
   };
   // the ask only counts once the game has told the player about it

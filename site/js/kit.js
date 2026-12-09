@@ -15,24 +15,24 @@
     haltering: function (t, o) {
       o = o || {};
       var calm = o.calm || .5, post = o.post || [116, 432];
-      function tooTense(c) { if (o.block) { var m = o.block(c); if (m) { c.remark(m, 4); return true; } } if (c.st.T > calm) { c.remark(t.wait || 'Not while her head is up. Wait for her to settle.', 4); return true; } return false; }
+      function tooTense(c) { if (o.block) { var m = o.block(c); if (m) { c.remark(m, 4); return true; } } if (c.st.T > calm) { c.remark(t.wait || 'Not while the head is up. Wait for the horse to settle.', 4); return true; } return false; }
       return [
         { id: 'pick', say: t.pick, hint: t.pickHint || 'The halter is hanging on the post at the far left. Click it.', mark: 'halter', markNow: true,
           enter: function (c) { var p = c.stage.prop('halter', OHP.halterArt(c.horse.look.halter), post[0], post[1], { r: 80 }); p.glow(true); },
           on: { click: function (c, p) { var pr = c.stage.props.halter; if (pr && pr.hit(p)) { pr.remove(); c.enc.pickUp('halter', OHP.halterArt(c.horse.look.halter)); } } },
           until: function (s) { return s.item === 'halter'; } },
-        { id: 'hsniff', say: t.sniff, hint: t.sniffHint || 'Hold the halter still just in front of her nose until she has sniffed it.', mark: 'sniff',
-          on: { click: function (c) { if (c.st.dmin < 130) c.remark(t.sniffFirst || 'Let her sniff it first. New things go past the nose before they go on.', 4); } },
+        { id: 'hsniff', say: t.sniff, hint: t.sniffHint || 'Hold the halter still just in front of the horse\'s nose until it has been sniffed.', mark: 'sniff',
+          on: { click: function (c) { if (c.st.dmin < 130) c.remark(t.sniffFirst || 'Let the horse sniff it first. New things go past the nose before they go on.', 4); } },
           until: function (s) { return s.itemSniffed; },
           exit: function (c) { if (t.sniffed) c.remark(t.sniffed, 4); } },
-        { id: 'rope', say: t.rope, hint: t.ropeHint || 'Hold the halter against the top of her neck, just behind her ears, where the ring is. Click.', mark: 'neckTop', markNow: true,
+        { id: 'rope', say: t.rope, hint: t.ropeHint || 'Come in at the shoulder and go up the neck to just behind the ears, where the ring is. Do not cross the face. Click there.', mark: 'neckTop', markNow: true,
           on: { click: function (c) { if (!kit.near(c, 'neckTop', 100)) return; if (tooTense(c)) return; c.horse.inp.halter = 1; c.audio.play('sniff', { vol: .3 }); if (o.onStage) o.onStage(c, 1); } },
           until: function (s, c) { return c.horse.inp.halter >= 1; } },
-        { id: 'nose', say: t.nose, hint: t.noseHint || 'Bring the halter up to her nose from below, slowly, and click.', mark: 'muzzle', markNow: true,
+        { id: 'nose', say: t.nose, hint: t.noseHint || 'Bring the halter up to the nose from below, slowly, and click.', mark: 'muzzle', markNow: true,
           enter: function (c) { c.st.open.face = true; },
           on: { click: function (c) { if (!kit.near(c, 'muzzle', 95)) return; if (tooTense(c)) return; c.horse.inp.halter = 2; if (o.onStage) o.onStage(c, 2); } },
           until: function (s, c) { return c.horse.inp.halter >= 2; } },
-        { id: 'crown', say: t.crown, hint: t.crownHint || 'Hold your hand at her poll, just behind her ears, and click to fasten the halter.', mark: 'hatSpot', markNow: true,
+        { id: 'crown', say: t.crown, hint: t.crownHint || 'Hold your hand at the poll, just behind the ears, and click to fasten the halter.', mark: 'hatSpot', markNow: true,
           enter: function (c) { c.st.open.ears = true; },
           on: { click: function (c) { if (!kit.near(c, 'hatSpot', 100)) return; if (tooTense(c)) return; c.horse.inp.halter = 3; c.enc.drop(); if (o.onStage) o.onStage(c, 3); } },
           until: function (s, c) { return c.horse.inp.halter >= 3; } }

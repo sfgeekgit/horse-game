@@ -27,7 +27,7 @@
       leg.lean += (0 - leg.lean) * Math.min(1, dt * 4);
       if (v.p > .9) { v.phase = 'ask'; v.t = 0; c.say('Hold there, with a light squeeze. Wait for her to shift her weight off that foot.'); c.mark(function () { return L.line(v.foot)[2]; }); }
     } else if (v.phase === 'ask') {
-      if (!onLeg || along < .6) { v.phase = 'slide'; v.p = Math.max(0, Math.min(v.p, along)); c.say(v.foot ? 'Other front foot. Same again: from the top, slide down.' : 'Run your hand down her leg, from the top. Slowly.'); c.mark(function () { return L.line(v.foot)[0]; }); return; }
+      if (!onLeg || along < .6) { v.phase = 'slide'; v.p = Math.max(0, Math.min(v.p, along)); c.say(v.foot ? 'Other foot. Same again: from the top, slide down.' : 'Run your hand down her leg, from the top. Slowly.'); c.mark(function () { return L.line(v.foot)[0]; }); return; }
       if (st.speed < 60) v.t += dt; else v.t = Math.max(0, v.t - dt);
       if (v.t > .8 && !v.shifted) { v.shifted = true; c.remark(v.foot ? 'There is the shift again.' : 'She shifted her weight off it. That is the try. Now she can give you the foot.', 5); }
       var other = L.legs[1 - i];
@@ -46,12 +46,12 @@
       if (present) {
         var best = leg.lift, bd = 1e9;
         for (var k = 0; k <= 20; k++) { var lf = k / 20, d = kit.dist(h, L.hoof(i, lf)); if (d < bd) { bd = d; best = lf; } }
-        if (bd < 130 && best < leg.lift) { if (st.speed > 330 && !v.dropped) { v.dropped = true; c.remark('That was a drop. Ivy would like it noted.', 4); } leg.lift = Math.max(best, leg.lift - dt * 2.6); }
+        if (bd < 130 && best < leg.lift) { if (st.speed > 330 && !v.dropped) { v.dropped = true; c.remark('That was a drop. Her feet are sensitive, and she noticed.', 4); } leg.lift = Math.max(best, leg.lift - dt * 2.6); }
       }
       if (leg.lift < .04) {
         leg.lift = 0; L.legs[0].lean = 0; L.legs[1].lean = 0; c.audio.play('stomp', { vol: v.dropped ? .6 : .25 });
         v.booted++; v.foot++; v.p = 0; v.t = 0; v.shifted = false; v.dropped = false;
-        if (v.booted < 2) { v.phase = 'slide'; c.say('One boot on. Other front foot. Same again: from the top, slide down.'); c.mark(function () { return L.line(v.foot)[0]; }); }
+        if (v.booted < 2) { v.phase = 'slide'; c.say('One boot on. Other foot. Same again: from the top, slide down.'); c.mark(function () { return L.line(v.foot)[0]; }); }
         else { v.phase = 'done'; v.foot = 1; c.mark(null); }
       }
     }
@@ -87,6 +87,8 @@
     mood: function (c) {
       var v = c.v;
       if (v.scene !== 'head') return ' ';
+      if (v.banana === 'mouth') return 'has a banana';
+      if (v.banana === 'ground') return 'regrets nothing';
       if (v.chew > 0) return 'is eating a carrot';
       if (v.nosy < .12) return 'is standing like a lady';
       if (v.nosy > .6) return 'is in your pocket';
@@ -94,7 +96,7 @@
     },
     tick: function (c, dt) { if (c.v.chew > 0) c.v.chew -= dt; },
     after: function (c) {
-      if (c.v.banana === 'mouth') { var n = c.horse.point('nose'); c.stage.props.banana.set(n[0] + 6, n[1] + 14, 24, .8); }
+      if (c.v.banana === 'mouth') { var n = c.horse.point('nose'); c.stage.props.banana.set(n[0] + 2, n[1] + 20, 12, 1.05); }
     },
     on: {
       spook: function (c) { c.remark('Easy. Even Ivy has a limit, and that was the far side of it.', 5); },
@@ -127,7 +129,7 @@
             c.remark(v.good === 1 ? 'She was not asking, so she gets it. That is the whole trick.' : v.good === 2 ? 'Twice. She is working it out.' : 'Three carrots, each one earned by standing still. She will be insufferable about it.', 5);
           } else {
             v.mugged++; v.nosy = 1;
-            c.remark(v.mugged === 1 ? 'You just paid her for mugging you. She will remember that it works. Wait until her nose is out of your hand.' : 'Paid for mugging again. Ivy thinks this is an excellent system.', 6);
+            c.remark(v.mugged === 1 ? 'You paid her while she was asking with her nose. She will remember that it works. Wait until her nose is out of your hand.' : 'Paid for nosing again. Ivy thinks this is an excellent system.', 6);
           }
         } },
         until: function (s, c) { return c.v.good >= 3 && c.v.chew <= 0; } },
@@ -178,7 +180,7 @@
     card: {
       photo: 'img/herd/fancy_ivy.jpg', name: 'Fancy Ivy', kind: 'Bay tobiano paint mare',
       line: 'Sweet as apple pie.',
-      facts: ['Right on the line between pony and horse: a fancy pony.', 'Sensitive feet, so she wears boots. Not a fan of rocks or hard road.', 'Likes nearly every treat there is, bananas included. Peeled.', 'Once needed eye drops every day, and still came trotting up, because the eye drops came with carrots.']
+      facts: ['Right on the line between pony and horse: a fancy pony.', 'Sensitive feet, so she wears boots. Not a fan of rocks or hard road.', 'Likes nearly every treat there is, bananas included. Peeled.', 'Once needed eye drops, and still came trotting up, because the eye drops came with carrots.']
     }
   };
 })();

@@ -37,7 +37,7 @@
     intro: {
       title: 'Mylli',
       tag: 'Mustang. Rock star. Forgives everything.',
-      text: 'Mylli needs his elf hat. Most horses would not put up with an elf hat. Mylli takes to things like a duck to water, which makes him the right horse to practise on.',
+      text: 'Mylli needs his elf hat. Most horses would not put up with a costume. Mylli takes to things like a duck to water, and he forgives everything. He is the horse to practice on.',
       button: 'Walk up to him'
     },
     setup: function (c) { c.stage.prop('hat', 'hat', 116, 420, { rot: -6, r: 85 }); },
@@ -62,7 +62,7 @@
     },
     steps: [
       { id: 'approach',
-        say: 'Your pointer is your hand. Bring it toward Mylli, slowly. He is watching how fast it moves.',
+        say: 'Your pointer is your hand. Bring it toward Mylli, slowly. He is watching how fast it moves. He forgives mistakes, so this is the place to make them.',
         hint: 'Move the pointer toward him at a crawl. If his head comes up, stop and wait for him to settle.',
         mark: 'neckA',
         // however gently the hand comes, there is a moment he notices it: that is the first sign, and the lesson
@@ -83,11 +83,11 @@
         until: function (s) { return s.joy >= 1; } },
       { id: 'ears',
         say: 'Work your way up: his neck, then his face, then his ears. Ears come last with every horse.',
-        hint: 'Rub his cheek and forehead for a moment first. Then his ears will be allowed.',
+        hint: 'Rub his cheek and forehead for a moment first. Then he will let you rub his ears.',
         mark: 'faceB',
         enter: function (c) { c.st.open.face = true; c.st.rub.face = 0; c.st.rub.ears = 0; },
         tick: function (c) {
-          if (!c.st.open.ears && c.st.rub.face > 220) { c.st.open.ears = true; c.mark('ears'); c.remark('Now his ears. He does not mind. Not every horse will say the same.', 5); }
+          if (!c.st.open.ears && c.st.rub.face > 220) { c.st.open.ears = true; c.mark('ears'); c.remark('Now his ears. He does not mind. Not every horse is so forgiving.', 5); }
         },
         until: function (s) { return s.rub.ears > 160; } },
       { id: 'pick',
@@ -124,7 +124,7 @@
     card: {
       photo: 'img/herd/mylli.jpg', name: 'Mylli', kind: 'Mustang',
       line: 'A total rock star.',
-      facts: ['He does not look fancy. He can do nearly anything.', 'Wears a costume for the Jingle Bell ride, which most horses would not put up with.', 'The white marks on his neck are a freeze mark, from his days as a wild horse.']
+      facts: ['He does not look fancy. He can do nearly anything.', 'Wears a costume for the Jingle Bell ride, which most horses would not put up with.', 'The white marks on his neck are a freeze mark, the kind every mustang gets when he comes off the range.']
     }
   };
 })();

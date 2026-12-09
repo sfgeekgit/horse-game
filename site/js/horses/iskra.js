@@ -1,4 +1,4 @@
-// Iskra: friendly as a puppy, and spooky. She will follow your hand anywhere, until there is
+// Iskra: friendly as a puppy, and spooky. She will follow your hand nearly anywhere, until there is
 // something she has never seen. Then it is approach and retreat with the scary thing: ask for a
 // little, stop when her head goes up, let her look until she breathes out, ask for a little more.
 // Small frights pile up if they are not allowed to drain away first.
@@ -15,8 +15,8 @@
     intro: {
       title: 'Iskra',
       tag: 'The movie star. Friendly, and spooky.',
-      text: 'Iskra is a Warlander: tall, glamorous, a great deal of mane. She looks black in her photograph and is in fact a dapple grey. She is friendly as a puppy and will follow you anywhere, with one exception, and somebody has just hung it on the gate.',
-      button: 'Go and get her'
+      text: 'Iskra is a Warlander: tall, glamorous, a great deal of mane. She looks black in her photograph and is in fact a dapple gray. She is friendly as a puppy and will follow you nearly anywhere. The exception has been hung on the gate.',
+      button: 'Go get her'
     },
     setup: function (c) { c.stage.prop('gate', 'tinsel', 150, 520, { where: 'mid', scale: 1.12 }); },
     ready: function (c) {
@@ -41,7 +41,9 @@
         if (ahead > 105) want = Math.min(105, (ahead - 105) * 1.5) * (1 - Math.max(0, (st.T - .28) / .32) * .8);
         else if (ahead < -30 && x < START_X) want = -Math.min(90, (-ahead - 30) * 1.5);
       }
+      if (Math.abs(want) < 9) want = 0;
       v.speed += (want - v.speed) * Math.min(1, dt * 5);
+      if (Math.abs(v.speed) < 5 && want === 0) v.speed = 0;
       if (Math.abs(v.speed) > 2) { x = Math.max(GATE_X - (nose[0] - x) - 6, Math.min(START_X, x - v.speed * dt)); horse.setPlace(x); }
       horse.walking = Math.min(1, Math.abs(v.speed) / 90);
       c.audio.loop('walk', Math.min(.5, Math.abs(v.speed) / 160));
@@ -54,7 +56,7 @@
       // rabbits: the small frights along the way
       if (c.flag('leading')) {
         if (dg < 330 && !c.flag('turkey')) { c.set('turkey'); c.audio.play('turkey', { vol: .8 }); c.enc.notice(.5);
-          c.remark('A turkey. Iskra has opinions about turkeys. Small frights pile up if you let them, so let this one drain away before you ask for anything.', 9, 'letdown'); }
+          c.remark('A turkey went off in the bushes, and Iskra noticed. Small frights pile up if you let them, so let this one drain away before you ask for anything.', 9, 'letdown'); }
         if (dg < 150 && !c.flag('bells')) { c.set('bells'); c.audio.play('bell', { vol: .8 }); c.enc.notice(.55); c.stage.props.gate.glow(true); c.later(1.2, function () { c.stage.props.gate.glow(false); });
           c.remark('The tinsel moved, and the bells with it. So did Iskra. Wait for her.', 9, 'letdown'); }
       }
@@ -72,9 +74,9 @@
       letdown: function (c) {
         var v = c.v; if (!c.flag('leading')) return;
         v.conf = Math.min(1, v.conf + .3);
-        if (!c.flag('ld1')) { c.set('ld1'); c.remark('She looked, she thought about it, she breathed out. The gate just got smaller. Ask for a little more.', 6); }
+        if (!c.flag('ld1')) { c.set('ld1'); c.remark('She looked, she thought about it, she breathed out. The gate got smaller. Ask for a little more.', 6); }
       },
-      spook: function (c) { c.remark('Fast hands. She is friendly, not deaf. Slow down.', 5); },
+      spook: function (c) { c.remark('Fast hands. That is how you find the spooky half of her. Slow down.', 5); },
       interrupt: function (c) { if (!c.flag('int')) { c.set('int'); c.remark('She was still coming down. Wait for the whole breath before you ask again.', 5); } }
     },
     steps: [
@@ -84,21 +86,21 @@
         until: function (s, c) { return c.stage.hand.present && kit.dist(kit.hand(c), c.horse.point('nose')) < 135 && s.T < .4 && c.horse.place.x < START_X - 20; },
         exit: function (c) { c.remark('There she is. She would like you to notice her mane.', 4); } },
       { id: 'lead',
-        say: 'The gate has been dressed up for the ride, and Iskra has never seen tinsel. Walk your hand toward the gate and she will follow it. When her head goes up, stop, and let her look until she breathes out.',
+        say: 'The gate has been dressed up for the ride, and Iskra may never have seen tinsel. Friendly as she is, she is also spooky. Walk your hand toward the gate and she will follow it. When her head goes up, stop, and let her look until she breathes out.',
         hint: 'Keep the pointer a little ahead of her nose and move it left, slowly. Whenever her head comes up, stop and wait for the lick and chew.',
         hintAfter: 60,
         mark: 'gate',
         enter: function (c) { c.set('leading'); },
         until: function (s, c) { return c.v.touch > 1.5; } },
       { id: 'done', quiet: true,
-        say: 'She has put her nose on it. It is now her favourite thing in the whole pasture.',
+        say: 'She has put her nose on it. It is now her favorite thing in the whole pasture.',
         enter: function (c) { c.audio.play('bell', { vol: .9 }); c.audio.loopVol('walk', 0); c.horse.jingle = 1; c.st.hold = true; c.later(4.6, function () { c.finish(); }); } }
     ],
     teardown: function (c) { c.audio.loopVol('walk', 0); },
     card: {
       photo: 'img/herd/iskra.jpg', name: 'Iskra', kind: 'Warlander mare',
       line: 'The movie star of the herd.',
-      facts: ['Looks black in this photo. She is really a stunning dapple grey.', 'Tall, glamorous, and has a great deal of mane.', 'Friendly as a puppy, and has learned more manners growing up here.', 'A little sensitive and spooky, with a decent head on her shoulders all the same.']
+      facts: ['Looks black in this photo. She is a stunning dapple gray.', 'Tall, glamorous, and has a great deal of mane.', 'Friendly as a puppy, and has learned more manners growing up here.', 'A little sensitive and spooky, with a decent head on her shoulders all the same.']
     }
   };
 })();

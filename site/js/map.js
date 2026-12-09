@@ -52,18 +52,18 @@
   }
 
   var DETAILS = [
-    { id: 'sign', x: 68, y: 566, t: "The sign at the gate. It used to say Orinda Horsemen's Association. It now says Orinda Horse Association, and you can still see where. The website has not been told." },
+    { id: 'sign', x: 68, y: 566, t: "The sign says Orinda Horse Association. It used to say Orinda Horsemen's Association. The web address still does." },
     { id: 'shed', x: 120, y: 428, t: 'The white shed, home of the work hours book. Catching seven horses before breakfast is not in it. You have checked.' },
     { id: 'barn', x: 340, y: 578, t: 'The red barn. Check the hay as you go: moldy flakes and anything with foxtail seeds get set aside and reported. Feeders know.' },
     { id: 'ring', x: 330, y: 344, t: 'The arena. Usable in the dry season. It is December.' },
-    { id: 'girls', x: 170, y: 300, t: 'In 1968 about twenty teenage girls rode their horses single file across Orinda to a new pasture, with one mother following in a station wagon. This is that pasture.' },
-    { id: 'pig', x: 505, y: 562, t: 'In 1996 a black pig moved in, adopted the Pavilion horses, and played chase with them. Then he left. Sightings are still reported.' },
+    { id: 'girls', x: 170, y: 300, t: "In 1968 about twenty horses and their teenage riders, mostly girls, rode single file across Orinda to a new pasture. One mother followed in a station wagon. This is that pasture." },
+    { id: 'pig', x: 505, y: 562, t: "In 1996 a black pig moved in, adopted the Pavilion horses, and played chase with them. Then he left. For years afterwards there were rumored sightings." },
     { id: 'turkeys', x: 560, y: 600, t: 'Turkeys. A lot of turkeys.', snd: 'turkey' },
-    { id: 'hill', x: 480, y: 240, t: 'The horses used to charge down this hill at feeding time, full speed, and churn the bottom of it to mud. The hay now gets scattered from a truck.' },
+    { id: 'hill', x: 480, y: 240, t: "The horses used to charge down this hill at feeding time, full speed, and churn the bottom of it to mud. So feeding moved, and the early hay got scattered from trucks." },
     { id: 'heron', x: 668, y: 306, t: 'A great blue heron, standing around. The pond also has California pond turtles, who are not coming on the ride.' },
     { id: 'coyote', x: 760, y: 150, t: 'A coyote, keeping its distance. The horses know coyotes are a bit of a threat. The coyotes know the horses could kick the crap out of them. It works out.', snd: 'coyote' },
-    { id: 'hawk', x: 740, y: 70, t: 'A red-tailed hawk. Also up there today: ravens. At dusk, owls.', snd: 'hawk' },
-    { id: 'efence', x: 975, y: 262, t: 'New electric rope on the Middle Meadow and Plateau fences. It had its own item on the agenda.' },
+    { id: 'hawk', x: 740, y: 70, t: "A hawk. Also up there today: ravens. At dusk, owls.", snd: 'hawk' },
+    { id: 'efence', x: 975, y: 262, t: "The Middle Meadow and Plateau fences are getting electric rope. It had its own item on the agenda." },
     { id: 'broom', x: 1070, y: 500, t: 'Coyote brush and Scotch broom. There will be a work party. There is always a work party.' },
     { id: 'herd', x: 842, y: 430, t: 'The rest of the herd, out grazing: about thirty horses in all. Click again to meet them.', herd: true }
   ];
@@ -102,7 +102,7 @@
         else if (save.clues < 3) {
           html += '<button type="button" class="spot horse missing" data-clue="0" ' + pct(880, 330) + '><b>Hawkeye</b><span>Not where he was</span></button>';
           for (var c = 1; c <= 2; c++) if (save.clues >= c) html += '<button type="button" class="spot clue' + (save.clues > c ? ' seen' : '') + '" data-clue="' + c + '" ' + pct(CLUES[c].x, CLUES[c].y) + ' aria-label="A clue"></button>';
-        } else html += '<button type="button" class="spot horse" data-horse="hawkeye" ' + pct(1030, 172) + '><b>Hawkeye</b><span>Found. In your pocket, nearly</span></button>';
+        } else html += '<button type="button" class="spot horse" data-horse="hawkeye" ' + pct(1030, 172) + '><b>Hawkeye</b><span>Found. Already too close</span></button>';
       } else {
         html += '<button type="button" class="spot horse ready" data-horse="hawkeye" ' + pct(950, 152) + '><b>Hawkeye</b><span>Ready</span></button>';
         html += '<button type="button" class="spot horse' + (done.reya ? ' ready' : '') + '" data-horse="reya" ' + pct(1108, 152) + '><b>Reya</b><span>' + (done.reya ? 'Ready' : 'Saved for last') + '</span></button>';
@@ -115,7 +115,7 @@
       api.say(done.reya ? 'Everybody is ready. Start the ride whenever you like.'
         : !done.mylli ? 'This is the place. Start with Mylli, at the saddling area: click him. The small dots are things worth a closer look.'
         : firstFour && !done.hawkeye && save.clues < 3 ? 'Four down. Hawkeye next, in Middle Meadow.'
-        : 'Click a horse to go and catch it. ' + n + ' of 7 ready.');
+        : 'Click a horse to go catch it. ' + n + ' of 7 ready.');
 
       var herdArmed = false;
       el.onclick = function (ev) {
@@ -139,7 +139,7 @@
           else api.say(CLUES[cl].t);
           if (save.clues <= cl) {
             save.clues = cl + 1; api.store(); api.log('clue', { n: cl });
-            if (save.clues >= 3) { api.say(CLUES[2].t + ' Of course. Hawkeye loves Reya more than any other horse on the place, and fences have never impressed him.'); }
+            if (save.clues >= 3) { api.say(CLUES[2].t + ' Of course. Hawkeye loves Reya, probably more than any other horse on the place, and he has jumped fences for her before.'); }
             var keep = el.querySelector('.caption-keep');
             setTimeout(function () { var t = document.getElementById('caption').textContent; OHP.map.show(stage, el, save, api); api.say(t); }, 30);
           }

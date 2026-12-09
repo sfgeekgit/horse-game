@@ -59,7 +59,8 @@ async function creep(target, speed, r = 14, limit = 90000, calm = .24) {
 async function rub(center, secs, r = 14, speed = 110) { const t0 = Date.now(); while (Date.now() - t0 < secs * 1000) { const a = (Date.now() - t0) / 1000 * speed / r; await put([center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r * .7]); await sleep(12); } }
 async function waitFor(fn, ms = 15000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await S(); if (s && fn(s)) return s; await sleep(120); } return await S(); }
 async function clicksThrough(n) { for (let i = 0; i < n; i++) { await sleep(1100); await click(); } }
-const log = async (label) => { const s = await S(); console.log(label.padEnd(16), JSON.stringify(s)); };
+const log = async (label) => { const s = await S(); if (s) s.at = Math.round((Date.now() - started0) / 1000); console.log(label.padEnd(16), JSON.stringify(s)); };
+const started0 = Date.now();
 const steps = async (...ids) => waitFor((s) => ids.includes(s.step), 20000);
 
 const play = {
@@ -91,7 +92,7 @@ const play = {
     await sleep(1200); await click();
   },
   async bachelors() {
-    const charlie = async () => { await log('charlie needs'); const p = await pt('faceB', 'charlie'); await go(p, 170); for (let i = 0; i < 12 && (await S()).v.needs; i++) await rub(await pt('faceB', 'charlie'), 1.2, 12, 110); await log('charlie done'); };
+    const charlie = async () => { await log('charlie needs'); const p = await pt('neckA', 'charlie'); await go(p, 170); for (let i = 0; i < 12 && (await S()).v.needs; i++) await rub(await pt('neckA', 'charlie'), 1.2, 12, 110); await log('charlie done'); };
     const guard = async () => { if ((await S()).v.needs) await charlie(); };
     await put([60, 620]); await creep(() => pt('sniff'), 110, 20); await waitFor((s) => s.sniffed, 8000); await log('sniffed');
     await creep(() => pt('maneBase'), 110, 10); for (let i = 0; i < 10 && (await S()).step === 'meet'; i++) await rub(await pt('maneBase'), 1.2); await log('met'); await shot('buckeye-scratch');
@@ -124,23 +125,28 @@ const play = {
     }
     await log('respected'); await shot('standing-off');
     await steps('pick'); await go(await prop('halter'), 420); await click(); await go(await pt('sniff'), 220); await waitFor((s) => s.itemSniffed, 9000); await log('sniffed');
-    await go(await pt('muzzle'), 120); await click(); await log('haltered'); await shot('haltered');
+    for (const [where, n] of [['neckTop', 1], ['muzzle', 2], ['hatSpot', 3]]) { for (let t = 0; t < 8 && (await S()).halter < n; t++) { await go(await pt(where), 130); await waitFor((s) => s.T < .5, 6000); await click(); } await log('halter ' + n); }
+    await shot('haltered');
     await go([110, 560], 320); await sleep(1200); await shot('leading'); await waitFor((s) => s.card.includes('show'), 16000);
   },
   async reya() {
-    const retreat = async () => { await go([pos[0] - 120, pos[1] + 30], 80); await go([150, 520], 190); await waitFor((s) => !s.hold, 15000); };
+    const retreat = async (name, next) => {
+      await go([pos[0] - 60, 640], 90); await go([260, 630], 200);
+      await waitFor((s) => s.step === next, 30000); await sleep(1200); await shot(name);          // if she left, she has to come back first
+      for (let i = 0; i < 6 && (await S()).hold; i++) { await click(); await sleep(900); }
+    };
     await put([40, 640]); await sleep(500); await shot('start');
     await creep(() => pt('shoulder'), 42, 60, 150000); await log('near'); await shot('near');
     for (let i = 0; i < 40 && (await S()).step === 'approach'; i++) { await creep(() => pt('shoulder'), 22, 8, 12000, .3); const s = await S(); if (s.contact) await rub(await pt('shoulder'), 1.0, 7, 40); else await sleep(300); if (i % 6 === 0) await log('touching'); }
-    await log('touched'); await shot('touched'); await retreat(); await sleep(800); await shot('walked-away'); await click(); await sleep(600);
+    await log('touched'); await shot('touched'); await retreat('walked-away', 'pick');
     await steps('pick'); await go(await prop('halter'), 300); await click(); await log('picked');
     await creep(() => pt('sniff'), 40, 30, 150000); await waitFor((s) => s.itemSniffed, 20000); await log('halter sniffed'); await shot('halter-sniff');
     await creep(() => pt('shoulder'), 36, 12, 120000);
     for (let i = 0; i < 40 && (await S()).step === 'rubwith'; i++) { await creep(() => pt('shoulder'), 20, 8, 8000, .3); const s = await S(); if (s.contact) await rub(await pt('shoulder'), 1.0, 7, 40); else await sleep(300); }
     await log('rubbed with');
     for (let t = 0; t < 12 && (await S()).halter < 1; t++) { await creep(() => pt('neckTop'), 30, 14, 60000, .3); await waitFor((s) => s.T < .4, 8000); await click(); }
-    await log('rope'); await shot('rope'); await retreat(); await sleep(800); await click(); await sleep(600);
-    for (const [where, n] of [['muzzle', 2], ['hatSpot', 3]]) { for (let t = 0; t < 14 && (await S()).halter < n; t++) { await creep(() => pt(where), 30, 14, 60000, .3); await waitFor((s) => s.T < .4, 8000); await click(); } await log('halter ' + n); await shot('halter-' + n); }
+    await log('rope'); await shot('rope'); await retreat('rope-off', 'rope2');
+    for (const [where, n] of [['neckTop', 1], ['muzzle', 2], ['hatSpot', 3]]) { for (let t = 0; t < 14 && (await S()).halter < n; t++) { if (n === 1) { await go([pos[0], 640], 150); await go([(await pt('chest'))[0], 640], 150); await creep(() => pt('shoulder'), 60, 30, 40000, .3); } await creep(() => pt(where), 30, 14, 60000, .3); await waitFor((s) => s.T < .4, 8000); await click(); } await log('halter ' + n); await shot('halter-' + n); }
     await sleep(1800); await shot('choice'); const btns = await page.$$('.choices button'); if (btns[1]) await btns[1].click(); await clicksThrough(3); await shot('banana-face'); await sleep(800);
     await waitFor((s) => s.card.includes('show'), 12000);
   }

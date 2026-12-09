@@ -6,37 +6,42 @@
   'use strict';
   var OHP = window.OHP, kit = OHP.kit;
   OHP.horses = OHP.horses || {};
-  var GATE = [150, 520];
+  var GATE = [250, 610];                                   // open ground, below and clear of her head
 
   // a "that is enough for now" step: the right move is to take the hand all the way back to the gate
-  function quit(id, say, after) {
+  function quit(id, say, after, onEnter) {
     return { id: id, say: say,
-      hint: 'Take the pointer all the way back to the gate, at the far left. Leaving is the reward.',
+      hint: 'Take the pointer well away from her: down and to the left, where the ring is, not across her face. Leaving is the reward.',
       hintAfter: 24,
       mark: function () { return GATE; }, markNow: true,
-      enter: function (c) { c.v.sat = 0; },
+      enter: function (c) { c.v.sat = 0; c.v.quitT = 0; c.st.ease = .45; if (onEnter) c.later(.5, function () { onEnter(c); }); },
       // asking for more after she has given enough is how you lose her
       tick: function (c, dt) {
         var st = c.st;
-        if (st.contact || st.prox > .45) { c.v.sat += dt * .075; if (c.v.sat > .2 && !c.flag('more_' + id)) { c.set('more_' + id); c.remark('She gave you that. Asking for more now turns a good moment into a long one. Walk away.', 6); } }
+        c.v.quitT = (c.v.quitT || 0) + dt;
+        if (c.v.quitT > 3 && st.speed > 18 && st.closing > -15 && (st.contact || st.prox > .45)) { c.v.sat += dt * .07; if (c.v.sat > .18 && !c.flag('more_' + id)) { c.set('more_' + id); c.remark('She gave you that. Asking for more now turns a good moment into a long one. Walk away.', 6); } }
         st.extraPush = c.v.sat;
       },
-      until: function (s, c) { return c.stage.hand.present && c.stage.hand.x < 190; },
+      until: function (s, c) { return c.stage.hand.present && (s.dmin > 290 || c.stage.hand.x < 190); },
       exit: function (c) {
-        c.st.extraPush = 0; c.v.sat = 0;
+        c.st.extraPush = 0; c.v.sat = 0; c.st.ease = 1;
         c.beats([{ say: after + ' (Click.)', run: function (c) { var st = c.st; st.trust = Math.min(1, st.trust + .2); st.T = .05; st.habit = 0; st.concerned = false; st.peak = 0; st.letdown = null; c.horse.lickChew(.3); c.audio.play('blow1', { vol: .6, delay: 1.2 }); } }]);
       } };
   }
 
   var H = kit.haltering({
-    pick: 'Her halter is on the post. Reya has feelings about halters, so fetch it, and bring it back no faster than you would bring a full cup of coffee.',
+    pick: 'Her halter is on the post. Reya has feelings about halters, so fetch it and bring it back no faster than you would carry a full cup of coffee.',
     sniff: 'Let her sniff it. Hold it still below her nose, and let her be the one to close the distance.',
     sniffed: 'She sniffed it. Nothing happened. Good.',
-    rope: 'Now lay the lead rope over her neck, a hand behind her ears. Hold it there and click.',
+    rope: 'Now lay the lead rope over her neck, a hand behind her ears. Go up from her shoulder, not across her face. Hold it there and click.',
     nose: 'Noseband. Come up from below her chin, not down over her face. Slowly, and click.',
     crown: 'Last, the crown piece, over her poll behind her ears. Ears come last with every horse, and Reya\'s are the last of the last. Click when you are there and she is soft.',
     wait: 'Not yet. Something in her face is tight. Wait until it is not.'
   }, { calm: .42 });
+
+  // the second time the rope goes over her neck, after she has had time to think about the first
+  var H2 = kit.haltering({ rope: 'Rope over her neck again, a hand behind her ears. She has done this part once. Up from her shoulder, and click.', wait: 'Not yet. Something in her face is tight. Wait until it is not.' }, { calm: .42 });
+  H2[2].id = 'rope2';
 
   var steps = [
     { id: 'approach',
@@ -45,7 +50,7 @@
       hintAfter: 55,
       mark: 'shoulder',
       until: function (s) { return s.contact && (s.rub.shoulder + s.rub.neck + s.rub.mane) > 110; } },
-    quit('quit1', 'You touched her, and she stayed. That is plenty for one go. The best thing you can do for Reya now is leave: take your hand all the way back to the gate.',
+    quit('quit1', 'You touched her, and she stayed. That is plenty for one go. The best thing you can do for Reya now is leave. Take your hand right away from her, down and back the way you came.',
       'Ten minutes later. She watched you go, and that counted for more than the scratch did.'),
     H[0], H[1],
     { id: 'rubwith',
@@ -55,9 +60,9 @@
       tick: function (c, dt) { var st = c.st; if (st.contact && st.item && st.speed > 12 && st.speed < 300 && (st.zone === 'shoulder' || st.zone === 'neck' || st.zone === 'mane')) c.v.rubItem = (c.v.rubItem || 0) + st.speed * dt; },
       until: function (s, c) { return (c.v.rubItem || 0) > 170; } },
     H[2],
-    quit('quit2', 'The rope is over her neck and nothing bad happened. Stop there. Leave it where it is and walk away again.',
-      'Ten more minutes. She has noticed that the rope did not eat her.'),
-    H[3], H[4],
+    quit('quit2', 'The rope has been over her neck and nothing bad happened. Stop there. Slide it off, quietly, and take it right away from her.',
+      'Ten more minutes. She has noticed that the rope did not eat her.', function (c) { c.horse.inp.halter = 0; }),
+    H2[2], H[3], H[4],
     { id: 'treat', quiet: true,
       say: 'The halter is on.',
       until: function () { return false; },            // it moves on from inside the choice
@@ -67,12 +72,12 @@
           c.choice('The halter is on, and her eye is still soft. She has earned something from your pocket.', [
             { label: 'A Mrs. Pastures cookie', fn: function () {
               c.audio.play('crunch', { vol: .8 }); c.v.chew = 2.4;
-              c.beats([{ say: 'Molasses and oats: the top-tier treat. She knew it was in your pocket the whole time. (Click.)' }], done);
+              c.beats([{ say: 'Molasses and oats: the top-tier treat. A small piece, and it ends on a good note. (Click.)' }], done);
             } },
             { label: 'The banana', fn: function () {
               c.beats([
                 { say: 'She took it. If a horse could make a face, this would be a very confused one. (Click.)', run: function (c) { c.horse.inp.away = .7; c.st.away = .7; c.horse.lickChew(0); } },
-                { say: 'She rolled it around her mouth, stuck her tongue out a good many times, and swallowed it.', run: function (c) { c.horse.lickChew(0); c.horse.blink(); } },
+                { say: 'She rolled it around her mouth, stuck her tongue out over and over, and swallowed it.', run: function (c) { c.horse.lickChew(0); c.horse.blink(); } },
                 { say: 'She has declined a second piece. Ivy can have the rest.', run: function (c) { c.horse.inp.away = 0; c.st.away = 0; } }
               ], done);
             } }
@@ -96,7 +101,7 @@
     intro: {
       title: 'Reya',
       tag: 'Black and white paint mare. The smallest steps.',
-      text: 'Reya is last because she is hardest. She is spirited and sensitive, the other horses treat her as a leader, and being asked for things by people has worried her for a long time. She has been learning, patiently, that it does not have to. Everything the other five taught you, at half the speed.',
+      text: 'Reya is last because she is hardest. She is spirited and sensitive, and the other horses treat her as a leader. Being asked for things by people, riding most of all, has worried her. She is learning, patiently, that it does not have to. Take the smallest steps.',
       button: 'Go quietly'
     },
     ready: function (c) {

@@ -4,7 +4,7 @@
   var OHP = window.OHP, A = OHP.audio;
   function $(id) { return document.getElementById(id); }
   var svg = $('scene'), stageEl = $('stage'), capEl = $('caption'), whoEl = $('who'), whoName = $('whoName'), whoTrait = $('whoTrait'), moodEl = $('mood'),
-      cardEl = $('card'), progText = $('progText'), progFill = $('progFill'), muteBtn = $('mute'), mapEl = $('map'), herdEl = $('herd'), herdBtn = $('herdBtn');
+      cardEl = $('card'), helpEl = $('help'), progText = $('progText'), progFill = $('progFill'), muteBtn = $('mute'), mapEl = $('map'), herdEl = $('herd'), herdBtn = $('herdBtn');
   var NS = 'http://www.w3.org/2000/svg';
   var ORDER = ['mylli', 'fancy_ivy', 'bachelors', 'iskra', 'hawkeye', 'reya'], TOTAL = 7;
 
@@ -41,7 +41,8 @@
   var stepText = '', remarkUntil = 0, remarkClear = null, now = 0;
   function showCaption(t, cls) { capEl.textContent = t; capEl.className = 'caption show' + (cls ? ' ' + cls : ''); }
   function hideCaption() { capEl.className = 'caption'; capEl.textContent = ''; }
-  function say(t) { stepText = t; if (now >= remarkUntil) showCaption(t); }
+  var sceneOn = false;                                     // a run of click-through lines, or a choice, is on screen
+  function say(t) { stepText = t; if (now >= remarkUntil && !sceneOn) showCaption(t); }
   function mode(m) { stageEl.className = 'stage ' + m; }
 
   // ------------------------------------------------------------------ one encounter
@@ -49,11 +50,12 @@
   function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
 
   function runEncounter(def, done) {
-    mode('play'); mapEl.className = 'map'; stopLoop();
+    mode('play'); mapEl.className = 'map'; stopLoop(); sceneOn = false; stage.hand.hidden = false; helpEl.className = 'help';
     stage.clearHorses(); stage.clearProps(); stage.setHandItem(null);
     stage.setBackdrop(def.backdrop);
     var place = { x: def.place.x, y: def.place.y, s: def.place.s };
-    var flags = {}, timers = [], stepI = -1, step = null, stepT = 0, hinted = false, finished = false, markName = null;
+    var flags = {}, timers = [], stepI = -1, step = null, stepT = 0, hinted = false, helped = false, finished = false, markName = null;
+    helpEl.onclick = function () { helpEl.className = 'help'; OHP.log('skip', { h: def.id, s: step ? step.id : '' }); finished = true; };
     var beat = null, walks = [], choiceOn = false;
     var ctx = {
       stage: stage, audio: A, def: def, v: {},            // v: the encounter's own scratch variables
@@ -66,15 +68,15 @@
       go: function (id) { for (var i = 0; i < def.steps.length; i++) if (def.steps[i].id === id) { goStep(i); return; } },
       log: function (ev, d) { OHP.log(ev, d); },
       // a few lines the player clicks through; the hand is put away while they play
-      beats: function (list, after) { beat = { list: list, i: -1, after: after, t: 0 }; ctx.st.hold = true; nextBeat(); },
+      beats: function (list, after) { beat = { list: list, i: -1, after: after, t: 0 }; ctx.st.hold = true; sceneOn = true; stage.hand.hidden = true; nextBeat(); },
       // two or three buttons in the caption box
       choice: function (text, options) {
-        choiceOn = true; ctx.st.hold = true; stage.hand.present = false; mode('play choosing');
+        choiceOn = true; sceneOn = true; ctx.st.hold = true; stage.hand.present = false; mode('play choosing');
         capEl.className = 'caption show choice'; capEl.textContent = text;
         var row = document.createElement('span'); row.className = 'choices';
         options.forEach(function (o) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'go small'; b.textContent = o.label;
-          b.addEventListener('click', function () { choiceOn = false; ctx.st.hold = false; mode('play'); remarkUntil = 0; showCaption(stepText); o.fn(); });
+          b.addEventListener('click', function () { choiceOn = false; sceneOn = false; ctx.st.hold = false; mode('play'); remarkUntil = 0; showCaption(stepText); o.fn(); });
           row.appendChild(b);
         });
         capEl.appendChild(row);
@@ -95,7 +97,7 @@
     };
     function nextBeat() {
       beat.i++; beat.t = 0;
-      if (beat.i >= beat.list.length) { var af = beat.after; beat = null; ctx.st.hold = false; remarkUntil = 0; showCaption(stepText); if (af) af(); return; }
+      if (beat.i >= beat.list.length) { var af = beat.after; beat = null; sceneOn = false; stage.hand.hidden = false; ctx.st.hold = false; remarkUntil = 0; showCaption(stepText); if (af) af(); return; }
       var b = beat.list[beat.i];
       if (b.run) b.run(ctx);
       showCaption(b.say, 'beat');
@@ -120,7 +122,7 @@
 
     function goStep(i) {
       if (step && step.exit) step.exit(ctx);
-      stepI = i; step = def.steps[i]; stepT = 0; hinted = false; markName = null;
+      stepI = i; step = def.steps[i]; stepT = 0; hinted = false; helped = false; helpEl.className = 'help'; markName = null;
       ring.setAttribute('visibility', 'hidden'); ringAt = '';
       if (step.quiet) { remarkUntil = 0; remarkClear = null; }
       if (step.enter) step.enter(ctx);
@@ -153,12 +155,13 @@
       if (!hinted && step.hint && stepT > (step.hintAfter || 30) && !beat) {
         hinted = true; step._say = step.hint; say(step.hint); markName = step.mark || markName; OHP.log('hint', { h: def.id, s: step.id });
       }
+      if (hinted && !helped && stepT > (step.hintAfter || 30) + 75 && !beat && !choiceOn) { helped = true; helpEl.className = 'help show'; }
       if (markName && !beat) {
         var pt = typeof markName === 'function' ? markName(ctx) : stage.props[markName] ? [stage.props[markName].x, stage.props[markName].y] : horse.A[markName] ? horse.point(markName) : null;
         var at = pt ? Math.round(pt[0]) + ',' + Math.round(pt[1]) : '';
         if (at !== ringAt) { ringAt = at; if (pt) { ring.setAttribute('cx', Math.round(pt[0])); ring.setAttribute('cy', Math.round(pt[1])); } ring.setAttribute('visibility', pt ? 'visible' : 'hidden'); }
       } else if (ringAt !== '') { ringAt = ''; ring.setAttribute('visibility', 'hidden'); }
-      if (finished) { stopLoop(); A.loopVol('munch', 0); ring.setAttribute('visibility', 'hidden'); ringAt = ''; if (def.teardown) def.teardown(ctx); done(); return; }
+      if (finished) { stopLoop(); helpEl.className = 'help'; A.loopVol('munch', 0); ring.setAttribute('visibility', 'hidden'); ringAt = ''; if (def.teardown) def.teardown(ctx); done(); return; }
       if (!beat && !ctx.st.hold && step.until && step.until(enc.st, ctx) && stepI < def.steps.length - 1) goStep(stepI + 1);
     }
     last = performance.now();
@@ -226,9 +229,9 @@
     A.loopVol('amb_day', 0); A.loop('owls', .5); A.loop('bells_loop', .28);
     OHP.log('finish');
     var lines = [
-      'Seven horses ready. The rest of the herd came along anyway, because that is what a herd does.',
-      'The Jingle Bell ride went up through Middle Meadow and out onto the Plateau, with a mustang elf in front.',
-      'From up here you can see Briones Reservoir, San Pablo Reservoir, a corner of the bay, and Mount Diablo. Nobody said much.',
+      'Seven horses ready. The rest of the herd watched from the fence line, because that is what a herd does.',
+      'The Jingle Bell ride went out, with a mustang elf among them.',
+      'Up on the Plateau you can see Briones Reservoir, San Pablo Reservoir, a corner of the bay, and Mount Diablo. Nobody said much.',
       'Walking back down the road in the gloaming, you could hear the owls start up.'
     ], i = 0;
     function next() {
@@ -265,7 +268,7 @@
     card('<p class="kicker">How this works</p><h2>Your hand, their rules</h2>' +
       '<p>Your pointer is your hand. A horse reads two things about it: how close it is, and how fast it is moving.</p>' +
       '<p>You cannot make a horse do anything. You can only make it easy for her to say yes.</p>',
-      'Go and find Mylli', showMap, 'title');
+      'Go find Mylli', showMap, 'title');
   }
 
   window.addEventListener('pagehide', function () { OHP.logLeave({ at: current && raf ? current.def.id + ':' + current.stepId() : 'map', n: readyCount() }); });

@@ -11,20 +11,20 @@
     var ch = c.v.charlie, h = kit.hand(c);
     if (!c.stage.hand.present || h[1] > B_PLACE.y + 395 * B_PLACE.s) return false;      // below Buckeye's back he is behind Buckeye
     var z = ch.zones();
-    for (var i = 0; i < 5; i++) if (OHP.sdist(z[i], h) <= 4) return true;                  // ears, muzzle, face, mane, neck
+    for (var i = 2; i < 5; i++) if (OHP.sdist(z[i], h) <= 6) return true;                  // face, mane, neck (the game asks for his neck)
     return false;
   }
 
   var steps = [
     { id: 'meet',
-      say: 'Buckeye is the near one: a senior horse off a working ranch, who likes a slow day. You only need a halter on him. Walk up the way Mylli taught you, let him sniff your hand, and scratch his neck.',
+      say: 'Buckeye is the near one: a senior horse, probably off a working ranch, who likes a slow day. You only need a halter on him. Walk up the way Mylli taught you, let him sniff your hand, and scratch his neck.',
       hint: 'Slowly up to his nose and hold still for the sniff. Then rub his neck or shoulder.',
       mark: 'sniff',
       until: function (s) { return s.sniffed && (s.rub.neck + s.rub.shoulder + s.rub.mane) > 240; } },
     { id: 'charlie',
-      say: 'You cannot do one of these two without the other. Reach over Buckeye and give Charlie a scratch.',
-      hint: 'Charlie is the pale horse behind, with his head over Buckeye\'s back. Rub his face or neck, slowly.',
-      mark: function (c) { return c.v.charlie.point('faceB'); }, markNow: true,
+      say: 'You cannot do one of these two without the other. Charlie has his head over Buckeye\'s back: give him a scratch on the neck, slowly.',
+      hint: 'Charlie is the pale horse behind, with his head over Buckeye\'s back. Rub his neck, slowly.',
+      mark: function (c) { return c.v.charlie.point('neckA'); }, markNow: true,
       enter: function (c) { c.v.fret = 1; },
       until: function (s, c) { return c.flag('metCharlie') && !c.v.needs; } }
   ].concat(kit.haltering({
@@ -60,8 +60,8 @@
     cfg: { trust0: .4, trustGain: .25, sens: .9, fall: .32, vNear: 200, itemWary: .25, like: { mane: 1, neck: .6, shoulder: .45, face: .35, ears: .25, muzzle: .1 } },
     intro: {
       title: 'Buckeye and Smoken Charlie',
-      tag: 'The bachelors. They only come as a pair.',
-      text: 'Buckeye is the bay: one of the senior horses, probably off a working ranch, fond of a trail ride at a relaxed pace. Smoken Charlie is the pale one behind him: a good, solid, friendly guy who came from a rescue. They are best buddies. Catch one and you have caught both.',
+      tag: 'The bachelors. Best buddies, and it shows.',
+      text: 'Buckeye is the bay: a senior horse, probably off a working ranch, fond of a trail ride at a relaxed pace. Smoken Charlie is the pale one behind him: a good, solid, friendly guy from a rescue. They are best buddies, and where one goes the other tends to follow.',
       button: 'Walk out to them'
     },
     preview: function (stage) {
@@ -86,8 +86,8 @@
       if (v.fret >= 1 && !v.needs && !v.leading) {
         v.needs = true; v.cRub = 0; c.audio.play('whinny', { vol: .8 }); c.enc.notice(.42);
         if (!c.flag('heard')) { c.set('heard'); c.remark('That is Smoken Charlie, Buckeye\'s best buddy, pointing out that he is also a horse.', 6); }
-        else c.remark('Charlie again. He has been ignored for nearly a minute.', 5);
-        c.mark(function () { return ch.point('faceB'); });
+        else c.remark('Charlie again. Best buddies like to be included.', 5);
+        c.mark(function () { return ch.point('neckA'); });
       }
       if (v.needs) st.floor = Math.max(st.floor, .32);
       var rubbing = hit && st.speed > 12 && st.speed < 340;

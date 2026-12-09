@@ -240,8 +240,9 @@
     // called every frame
     stage.drawHand = function (tilt) {
       var h = stage.hand;
-      if (shown !== h.present) { shown = h.present; handSvg.style.visibility = shown ? 'visible' : 'hidden'; }
-      if (!h.present) return;
+      var vis = h.present && !h.hidden;                      // hidden: put away while a little scene plays
+      if (shown !== vis) { shown = vis; handSvg.style.visibility = shown ? 'visible' : 'hidden'; }
+      if (!vis) return;
       var t = 'translate(' + ((h.x - 270) / W * box.w).toFixed(1) + 'px,' + ((h.y - 120) / H * box.h).toFixed(1) + 'px) rotate(' + (Math.round((tilt || 0) * 2) / 2) + 'deg)';
       if (t !== lastT) { lastT = t; handSvg.style.transform = t; }
     };

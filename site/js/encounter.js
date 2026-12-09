@@ -72,7 +72,7 @@
       rub: { shoulder: 0, neck: 0, mane: 0, face: 0, ears: 0, muzzle: 0 }, joy: 0, enjoy: 0, rubRate: 0,
       sniffT: 0, sniffCool: 0, sniffed: false, item: null, itemSniffed: false, itemTrust: 0,
       away: 0, refuseCool: 0, overT: 0, forgiveCool: 0, bellCool: 0, spookCool: 0, time: 0, munch: 0,
-      lastD: 9999, floor: 0, sniffs: {}, extraPush: 0, hold: false, wiggle: 0, lastDir: 0, turns: []
+      lastD: 9999, floor: 0, sniffs: {}, ease: 1, extraPush: 0, hold: false, wiggle: 0, lastDir: 0, turns: []
     };
     var enc = { st: st, cfg: cfg, horse: horse, running: false };
 
@@ -103,8 +103,10 @@
       if (L.s === 1 && L.t > .9) { L.s = 2; horse.lickChew(); emit('chew'); }
       if (L.s === 2 && L.t > 2.1) { L.s = 3; horse.blow(); A.play(Math.random() < .5 ? 'blow1' : 'blow2', { vol: .8 }); }
       if (L.t > cfg.letdownTime) {
+        // a quiet approach should out-earn pushing her up and letting her recover
+        var earned = cfg.trustGain * clamp(1.25 - st.peak, .5, 1);
         st.letdown = null; st.concerned = false; st.peak = 0; st.letdowns++;
-        st.trust = Math.min(1, st.trust + cfg.trustGain);
+        st.trust = Math.min(1, st.trust + earned);
         emit('letdown');
       }
     }
@@ -158,7 +160,7 @@
       var push = prox * (cfg.presence * (1 - st.habit) + (1 - cfg.presence) * moving) * cfg.sens;
       push = Math.max(push, over * near * cfg.sens * 1.1);
       if (st.contact && st.enjoy > .2) push *= .4;                   // a good scratch is not pressure
-      push *= 1 - cfg.trustEase * st.trust;
+      push *= (1 - cfg.trustEase * st.trust) * st.ease;       // ease: an encounter can make a moment gentler (taking the hand away when asked to)
       push += st.extraPush;
       if (st.floor > 0) { push = Math.max(push, st.floor); if (st.speed < cfg.vQuiet) st.floor = Math.max(0, st.floor - dt * .9); }
       push = clamp(push);
