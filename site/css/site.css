@@ -4,7 +4,7 @@
 :root {
   --sage: #d1e4dd; --ink: #162f28; --band: #367162; --band-ink: #eff5f3; --cream: #fffef0;
   --purple: #601986; --navy: #020298; --ochre: #9f7a12; --mint: #dcf1e9;
-  --bar-h: 52px; --foot-h: 30px;
+  --bar-h: 52px; --foot-h: 30px; --pad: 20px;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -22,7 +22,7 @@ h1, h2, .brand-t, .kicker, .go, .who b { font-family: Rosario, "Trebuchet MS", s
 .mute:hover { background: rgba(255, 255, 255, .12); }
 
 main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; }
-.stage { position: relative; width: min(100%, calc((100vh - var(--bar-h) - var(--foot-h) - 20px) * 16 / 9), 1500px); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #cfe4ee; box-shadow: 0 2px 14px rgba(22, 47, 40, .25); container-type: inline-size; }
+.stage { position: relative; width: min(100%, calc((100vh - var(--bar-h) - var(--foot-h) - var(--pad)) * 16 / 9), 1500px); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #cfe4ee; box-shadow: 0 2px 14px rgba(22, 47, 40, .25); container-type: inline-size; }
 #scene { display: block; width: 100%; height: 100%; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; }
 .stage.mapmode #scene, .stage.choosing #scene { cursor: default; }
 .stage.mapmode .hand, .stage.choosing .hand { display: none; }
@@ -122,13 +122,15 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
 .card.done h2 { font-size: 2.8cqw; }
 .herdcard li { margin-bottom: .5cqw; }
 
+/* on a phone 100vh is taller than what shows while the browser's own bars are up; dvh is what shows */
+@supports (height: 100dvh) { .stage { width: min(100%, calc((100dvh - var(--bar-h) - var(--foot-h) - var(--pad)) * 16 / 9), 1500px); } }
 .foot { height: var(--foot-h); flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #40594f; }
 
 .turn { display: none; margin: 0; padding: 4px 12px 10px; text-align: center; font-size: 15px; color: #40594f; }
 @media (max-width: 720px) and (orientation: portrait) { .turn { display: block; } main { flex: none; } }
 /* short, wide screens (a phone on its side): a slimmer bar */
 @media (max-width: 960px) {
-  :root { --bar-h: 44px; --foot-h: 24px; }
+  :root { --bar-h: 44px; --foot-h: 24px; --pad: 12px; }
   .bar { gap: 10px; padding: 0 10px; }
   .brand-t { font-size: 18px; letter-spacing: .6px; } .brand-s { display: none; }
   .prog { font-size: 13px; gap: 8px; } .meter { width: 100px; height: 12px; }
@@ -138,17 +140,28 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
 }
 /* narrow screens: the bar wraps, the words get relatively bigger */
 @media (max-width: 720px) {
-  :root { --bar-h: 78px; }
+  :root { --bar-h: 78px; --pad: 8px; }
   .bar { flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px; align-content: center; }
   .brand-s { display: none; }
   .meter { width: 90px; }
   main { padding: 4px; align-items: flex-start; }
-  .caption { width: 70cqw; font-size: 3cqw; padding: 1.4cqw 2cqw; }
+}
+/* a small picture, whatever the screen: the words get relatively bigger */
+@container (max-width: 720px) {
+  .caption { width: 64cqw; font-size: 2.7cqw; padding: 1.3cqw 1.9cqw; }
   .who b { font-size: 3.2cqw; } .who span { font-size: 2.1cqw; }
   .card-in, .card.done .card-in, .card.intro .card-in { width: 84cqw; font-size: 2.6cqw; }
   .card { background: rgba(209, 228, 221, .85); justify-content: center; }
   .small, .kicker { font-size: 2.1cqw; } .go { font-size: 2.9cqw; } .go.small { font-size: 2.4cqw; } .help, .back { font-size: 2.3cqw; }
   .map .horse b { font-size: 2.5cqw; } .map .horse span { font-size: 1.9cqw; } .map .detail, .map .clue { width: 3.6cqw; height: 3.6cqw; } .map .place { font-size: 1.7cqw; }
   .caption.maptext { width: 80cqw; }
+}
+/* a phone on its side: every pixel of height goes to the picture */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --bar-h: 32px; --foot-h: 0px; --pad: 4px; }
+  .foot { display: none; }
+  .bar { flex-wrap: nowrap; gap: 10px; padding: 0 10px; }
+  .brand-t { font-size: 15px; } .prog { font-size: 12px; } .meter { width: 70px; height: 9px; } .mute { font-size: 11.5px; padding: 2px 7px; }
+  main { padding: 2px; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { .st-glow, .st-ring { animation: none; } }
