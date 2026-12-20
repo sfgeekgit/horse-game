@@ -18,14 +18,16 @@ cuts_for() {
     *) echo "09:00 15:00 21:00" ;;           # at most four commits on any other day
   esac
 }
-parent=""; lastpick=""
-for day in $(git log work --reverse --format=%ad --date=format:%Y-%m-%d | uniq); do
+# The repo on GitHub began with one commit (the licence). Everything is stacked on top of it.
+BASE=$(git rev-list --max-parents=0 work)
+parent="$BASE"; lastpick="$BASE"
+for day in $(git log "$BASE..work" --reverse --format=%ad --date=format:%Y-%m-%d | uniq); do
   picks=""
   for cut in $(cuts_for "$day"); do
-    c=$(git log work --format='%H %ad' --date=format:'%Y-%m-%d %H:%M' | awk -v d="$day" -v t="$cut" '$2==d && $3<t {print $1; exit}')
+    c=$(git log "$BASE..work" --format='%H %ad' --date=format:'%Y-%m-%d %H:%M' | awk -v d="$day" -v t="$cut" '$2==d && $3<t {print $1; exit}')
     [ -n "$c" ] && picks="$picks $c"
   done
-  last=$(git log work --format='%H %ad' --date=format:'%Y-%m-%d' | awk -v d="$day" '$2==d {print $1; exit}')
+  last=$(git log "$BASE..work" --format='%H %ad' --date=format:'%Y-%m-%d' | awk -v d="$day" '$2==d {print $1; exit}')
   picks="$picks $last"
   prev=""
   for c in $picks; do

@@ -13,12 +13,11 @@ the ride at the end. Plain HTML, CSS and JavaScript: no build step, no server co
   - `js/horse.js`: the drawing. One rig poses every horse; a "look" file gives colours, markings and build.
   - `js/encounter.js`: the mechanic. Tension from hand distance and speed, the let-down, trust.
   - `js/horses/<id>.js`: one encounter each: its numbers, its steps and every word it says.
-    `js/horses/<id>.look.js`: how that horse is drawn (`docs/ART_BRIEF.md` explains the format).
+    `js/horses/<id>.look.js`: how that horse is drawn (the art brief in `docs/` explains the format).
   - `js/stage.js` (scenes, props, the hand), `js/kit.js` (haltering steps), `js/legs.js` (hoof boots),
     `js/map.js` (the map and its one-liners), `js/herd.js` (the gallery), `js/main.js` (the run of play),
     `js/audio.js`, `js/log.js`.
-- `docs/research/`: what the game is built on (horsemanship, the association's website, the sounds
-  and their licences). `docs/review-accuracy.md` and `docs/review-tone.md`: the two review passes.
+- `docs/` (not in git): research notes, the art brief and the two review passes.
 - `handoff/` (not in git): the original brief and source photos. It holds owners' names.
 - `assets-src/sounds/raw/` (not in git): the downloaded recordings. `tools/sounds.sh` cuts the clips.
 - `WORKLOG.md`: what was done and when.
