@@ -54,3 +54,13 @@ test browser, and with `?tester=off` to undo that.
   research. Barley, who has left the herd, is not in it.
 - Treats appear only with Fancy Ivy and Reya, because feeding other people's horses is not done.
 - American spelling. Short, plain captions. Every encounter says outright what makes its horse different.
+
+## Licence
+
+The code is under the MIT licence (see `LICENSE`). That licence does not cover the sounds or the photos:
+
+- **Sounds.** Two recordings are used under Creative Commons Attribution 4.0 and stay under that
+  licence, edited for the game: "Horse Nicker 2" by GoodListener (https://freesound.org/s/322449)
+  and "horse snort 7.wav" by ERH (https://freesound.org/s/32044). The other recordings are public
+  domain: CC0 uploads by Freesound contributors, and one from the US National Park Service.
+- **Photos.** The photos of the horses are used with permission and are not licensed for reuse.
